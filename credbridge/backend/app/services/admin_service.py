@@ -1,3 +1,4 @@
+import os
 from typing import Dict, Any, List
 from sqlalchemy.orm import Session
 from sqlalchemy import desc, func
@@ -7,13 +8,33 @@ from app.models.worker_profile import WorkerProfile
 from app.models.lender_profile import LenderProfile
 from app.models.credit_passport import CreditPassport
 from app.models.income_verification import IncomeVerification
+from app.core.config import settings
 from app.core.security import hash_password
+
+
+def get_demo_passwords() -> tuple[str, str]:
+    """
+    Returns (demo_admin_password, demo_user_password) for development/demo seeding only.
+    Reads from env vars DEMO_ADMIN_PASSWORD / DEMO_USER_PASSWORD when provided.
+    """
+    if settings.APP_ENV != "development":
+        raise RuntimeError("Demo passwords are only available when APP_ENV == 'development'.")
+    admin_pwd = os.getenv("DEMO_ADMIN_PASSWORD", "CredBridge!Admin2026#Dev")
+    user_pwd = os.getenv("DEMO_USER_PASSWORD", "CredBridge!Demo2026#Dev")
+    return admin_pwd, user_pwd
+
 
 def seed_demo_accounts(db: Session):
     """
-    Seeds default development/demo accounts (Platform Admin, Demo Finance, Demo Capital, Worker) atomically.
+    Seeds default development/demo accounts atomically.
+    Strictly gated behind APP_ENV == 'development' and does not overwrite existing password hashes.
     """
+    if settings.APP_ENV != "development":
+        return
+
     from app.models.lender_organization import LenderOrganization
+
+    demo_admin_pwd, demo_user_pwd = get_demo_passwords()
 
     # 1. Admin Seed
     for admin_email, admin_name in [
@@ -25,14 +46,13 @@ def seed_demo_accounts(db: Session):
             admin = User(
                 name=admin_name,
                 email=admin_email,
-                password_hash=hash_password("Admin@123456"),
+                password_hash=hash_password(demo_admin_pwd),
                 role=UserRole.PLATFORM_ADMIN,
                 is_active=True,
                 is_demo=True
             )
             db.add(admin)
         else:
-            admin.password_hash = hash_password("Admin@123456")
             admin.role = UserRole.PLATFORM_ADMIN
             admin.is_active = True
 
@@ -69,7 +89,7 @@ def seed_demo_accounts(db: Session):
             u = User(
                 name=u_def["name"],
                 email=u_def["email"],
-                password_hash=hash_password("Password123!"),
+                password_hash=hash_password(demo_user_pwd),
                 role=u_def["role"],
                 is_active=True,
                 is_demo=True
@@ -85,7 +105,6 @@ def seed_demo_accounts(db: Session):
             )
             db.add(lp)
         else:
-            u.password_hash = hash_password("Password123!")
             u.role = u_def["role"]
             u.is_active = True
             if u.lender_profile:
@@ -125,7 +144,7 @@ def seed_demo_accounts(db: Session):
             u = User(
                 name=u_def["name"],
                 email=u_def["email"],
-                password_hash=hash_password("Password123!"),
+                password_hash=hash_password(demo_user_pwd),
                 role=u_def["role"],
                 is_active=True,
                 is_demo=True
@@ -141,7 +160,6 @@ def seed_demo_accounts(db: Session):
             )
             db.add(lp)
         else:
-            u.password_hash = hash_password("Password123!")
             u.role = u_def["role"]
             u.is_active = True
             if u.lender_profile:
@@ -154,9 +172,10 @@ def seed_demo_accounts(db: Session):
         worker_user = User(
             name="Ravi Kumar",
             email="ravi.worker@example.com",
-            password_hash=hash_password("Password123!"),
+            password_hash=hash_password(demo_user_pwd),
             role=UserRole.WORKER,
-            is_active=True
+            is_active=True,
+            is_demo=True
         )
         db.add(worker_user)
         db.flush()
@@ -177,7 +196,6 @@ def seed_demo_accounts(db: Session):
         except Exception:
             pass
     else:
-        worker_user.password_hash = hash_password("Password123!")
         worker_user.is_active = True
 
     # 5. Legacy Lender Seed
@@ -186,9 +204,10 @@ def seed_demo_accounts(db: Session):
         lender_user = User(
             name="Priya Sharma",
             email="priya.lender@example.com",
-            password_hash=hash_password("Password123!"),
+            password_hash=hash_password(demo_user_pwd),
             role=UserRole.LENDER_ADMIN,
-            is_active=True
+            is_active=True,
+            is_demo=True
         )
         db.add(lender_user)
         db.flush()
@@ -200,7 +219,6 @@ def seed_demo_accounts(db: Session):
         )
         db.add(lp)
     else:
-        lender_user.password_hash = hash_password("Password123!")
         lender_user.is_active = True
 
     db.commit()

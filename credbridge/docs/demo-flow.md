@@ -66,7 +66,7 @@ This guide walks through the current end-to-end CredBridge workflow covering Dig
 ## 5. Institutional & Lender Workflow
 1. Logout of the worker account and open `http://localhost:5173/login`.
 2. Click **"Lender / Institutional Access →"** at the bottom of the card.
-3. Click **"Use Demo Lender"** (fills `priya.lender@example.com` / `Password123!`) and click **"Sign in as Institution"**.
+3. Click **"Use Demo Lender"** (authenticates via the development-only `/api/v1/auth/demo-login` endpoint).
 4. Navigate to `/lender/applicants`:
    - Inspect verified applicants, observed gig earnings, consistency scores, and cashflow stability.
 5. Open `/lender/simulator`:
@@ -75,7 +75,7 @@ This guide walks through the current end-to-end CredBridge workflow covering Dig
 ---
 
 ## 6. System Administration & Audit Trails
-1. Return to institutional login and click **"Use Demo Admin"** (`admin@credbridge.internal` / `AdminPassword123!`).
+1. Return to institutional login and click **"Use Demo Admin"** (authenticates via the development-only `/api/v1/auth/demo-login` endpoint).
 2. Navigate to `/admin/dashboard`:
    - Inspect global active workers, verified income volume, and system health status.
 3. Navigate to `/admin/audit-logs`:

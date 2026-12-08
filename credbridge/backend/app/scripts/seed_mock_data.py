@@ -22,7 +22,7 @@ DEMO_WORKERS = [
         "index": 1,
         "name": "Aarav Sharma",
         "aadhaar": "XXXXXXXX1001",
-        "email": "aarav.sharma@demo.credbridge.internal",
+        "email": "aarav.sharma@demo.credbridge.local",
         "phone": "+91 98765 01001",
         "city": "Bengaluru",
         "occupation": "Delivery & Logistics Specialist",
@@ -30,7 +30,7 @@ DEMO_WORKERS = [
         "pattern": "stable",
         "min_monthly": 28000,
         "max_monthly": 34000,
-        "platforms": ["QuickRide", "FoodDash"],
+        "platforms": ["Uber", "Zomato"],
         "accounts": [
             {"bank_name": "HDFC Bank", "account_mask": "•••• 4521", "type": "SAVINGS", "balance": 32400.0},
             {"bank_name": "State Bank of India", "account_mask": "•••• 8912", "type": "SAVINGS", "balance": 18500.0}
@@ -40,7 +40,7 @@ DEMO_WORKERS = [
         "index": 2,
         "name": "Rohan Patel",
         "aadhaar": "XXXXXXXX1002",
-        "email": "rohan.patel@demo.credbridge.internal",
+        "email": "rohan.patel@demo.credbridge.local",
         "phone": "+91 98765 01002",
         "city": "Mumbai",
         "occupation": "Rideshare Captain",
@@ -48,7 +48,7 @@ DEMO_WORKERS = [
         "pattern": "high_fluctuating",
         "min_monthly": 45000,
         "max_monthly": 72000,
-        "platforms": ["UrbanMove"],
+        "platforms": ["Ola"],
         "accounts": [
             {"bank_name": "ICICI Bank", "account_mask": "•••• 3318", "type": "SAVINGS", "balance": 54200.0}
         ]
@@ -57,7 +57,7 @@ DEMO_WORKERS = [
         "index": 3,
         "name": "Vikram Kumar",
         "aadhaar": "XXXXXXXX1003",
-        "email": "vikram.kumar@demo.credbridge.internal",
+        "email": "vikram.kumar@demo.credbridge.local",
         "phone": "+91 98765 01003",
         "city": "Delhi NCR",
         "occupation": "Express Courier Partner",
@@ -65,7 +65,7 @@ DEMO_WORKERS = [
         "pattern": "low_consistent",
         "min_monthly": 14000,
         "max_monthly": 18000,
-        "platforms": ["ParcelGo"],
+        "platforms": ["Amazon"],
         "accounts": [
             {"bank_name": "State Bank of India", "account_mask": "•••• 6124", "type": "SAVINGS", "balance": 12800.0}
         ]
@@ -74,7 +74,7 @@ DEMO_WORKERS = [
         "index": 4,
         "name": "Rahul Verma",
         "aadhaar": "XXXXXXXX1004",
-        "email": "rahul.verma@demo.credbridge.internal",
+        "email": "rahul.verma@demo.credbridge.local",
         "phone": "+91 98765 01004",
         "city": "Hyderabad",
         "occupation": "On-Demand Tasks Specialist",
@@ -82,7 +82,7 @@ DEMO_WORKERS = [
         "pattern": "upward_trend",
         "min_monthly": 18000,
         "max_monthly": 55000,
-        "platforms": ["TaskKart", "FoodDash"],
+        "platforms": ["Swiggy", "Zomato"],
         "accounts": [
             {"bank_name": "Axis Bank", "account_mask": "•••• 7742", "type": "SAVINGS", "balance": 28900.0},
             {"bank_name": "Kotak Mahindra Bank", "account_mask": "•••• 1184", "type": "SAVINGS", "balance": 15400.0}
@@ -92,7 +92,7 @@ DEMO_WORKERS = [
         "index": 5,
         "name": "Aditya Mehta",
         "aadhaar": "XXXXXXXX1005",
-        "email": "aditya.mehta@demo.credbridge.internal",
+        "email": "aditya.mehta@demo.credbridge.local",
         "phone": "+91 98765 01005",
         "city": "Pune",
         "occupation": "City Logistics Associate",
@@ -100,7 +100,7 @@ DEMO_WORKERS = [
         "pattern": "downward_trend",
         "min_monthly": 20000,
         "max_monthly": 48000,
-        "platforms": ["Local Delivery Services"],
+        "platforms": ["Zepto"],
         "accounts": [
             {"bank_name": "HDFC Bank", "account_mask": "•••• 9054", "type": "SAVINGS", "balance": 21000.0}
         ]
@@ -109,7 +109,7 @@ DEMO_WORKERS = [
         "index": 6,
         "name": "Karan Shah",
         "aadhaar": "XXXXXXXX1006",
-        "email": "karan.shah@demo.credbridge.internal",
+        "email": "karan.shah@demo.credbridge.local",
         "phone": "+91 98765 01006",
         "city": "Ahmedabad",
         "occupation": "Rideshare Captain",
@@ -117,7 +117,7 @@ DEMO_WORKERS = [
         "pattern": "volatile",
         "min_monthly": 12000,
         "max_monthly": 58000,
-        "platforms": ["QuickRide"],
+        "platforms": ["Uber"],
         "accounts": [
             {"bank_name": "State Bank of India", "account_mask": "•••• 4410", "type": "SAVINGS", "balance": 16700.0}
         ]
@@ -126,7 +126,7 @@ DEMO_WORKERS = [
         "index": 7,
         "name": "Nikhil Joshi",
         "aadhaar": "XXXXXXXX1007",
-        "email": "nikhil.joshi@demo.credbridge.internal",
+        "email": "nikhil.joshi@demo.credbridge.local",
         "phone": "+91 98765 01007",
         "city": "Bengaluru",
         "occupation": "Multi-Platform Delivery Executive",
@@ -134,7 +134,7 @@ DEMO_WORKERS = [
         "pattern": "multiple_sources",
         "min_monthly": 32000,
         "max_monthly": 45000,
-        "platforms": ["QuickRide", "FoodDash", "ParcelGo", "TaskKart"],
+        "platforms": ["Uber", "Zomato", "Swiggy", "Blinkit"],
         "accounts": [
             {"bank_name": "HDFC Bank", "account_mask": "•••• 7812", "type": "SAVINGS", "balance": 41200.0},
             {"bank_name": "ICICI Bank", "account_mask": "•••• 5590", "type": "SAVINGS", "balance": 29800.0}
@@ -144,7 +144,7 @@ DEMO_WORKERS = [
         "index": 8,
         "name": "Arjun Yadav",
         "aadhaar": "XXXXXXXX1008",
-        "email": "arjun.yadav@demo.credbridge.internal",
+        "email": "arjun.yadav@demo.credbridge.local",
         "phone": "+91 98765 01008",
         "city": "Kolkata",
         "occupation": "Transit Driver",
@@ -152,7 +152,7 @@ DEMO_WORKERS = [
         "pattern": "dominant_source",
         "min_monthly": 24000,
         "max_monthly": 31000,
-        "platforms": ["UrbanMove"],
+        "platforms": ["Ola"],
         "accounts": [
             {"bank_name": "Axis Bank", "account_mask": "•••• 2289", "type": "SAVINGS", "balance": 23500.0}
         ]
@@ -161,7 +161,7 @@ DEMO_WORKERS = [
         "index": 9,
         "name": "Manish Gupta",
         "aadhaar": "XXXXXXXX1009",
-        "email": "manish.gupta@demo.credbridge.internal",
+        "email": "manish.gupta@demo.credbridge.local",
         "phone": "+91 98765 01009",
         "city": "Jaipur",
         "occupation": "Food Delivery Specialist",
@@ -169,7 +169,7 @@ DEMO_WORKERS = [
         "pattern": "seasonal",
         "min_monthly": 15000,
         "max_monthly": 42000,
-        "platforms": ["FoodDash"],
+        "platforms": ["Zomato"],
         "accounts": [
             {"bank_name": "Kotak Mahindra Bank", "account_mask": "•••• 9871", "type": "SAVINGS", "balance": 19400.0}
         ]
@@ -178,7 +178,7 @@ DEMO_WORKERS = [
         "index": 10,
         "name": "Sahil Desai",
         "aadhaar": "XXXXXXXX1010",
-        "email": "sahil.desai@demo.credbridge.internal",
+        "email": "sahil.desai@demo.credbridge.local",
         "phone": "+91 98765 01010",
         "city": "Surat",
         "occupation": "General Gig Partner",
@@ -186,7 +186,7 @@ DEMO_WORKERS = [
         "pattern": "mixed",
         "min_monthly": 22000,
         "max_monthly": 38000,
-        "platforms": ["QuickRide", "UrbanMove", "Other Identified Gig Income"],
+        "platforms": ["Uber", "Urban Company", "Swiggy"],
         "accounts": [
             {"bank_name": "HDFC Bank", "account_mask": "•••• 3412", "type": "SAVINGS", "balance": 27300.0},
             {"bank_name": "State Bank of India", "account_mask": "•••• 8109", "type": "SAVINGS", "balance": 14600.0}

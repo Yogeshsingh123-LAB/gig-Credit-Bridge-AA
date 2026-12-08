@@ -1,6 +1,9 @@
 from fastapi import APIRouter, Depends, status, HTTPException
-from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
+from typing import Optional
+
+from app.core.config import settings
 from app.db.session import get_db
 from app.schemas.auth import (
     RegisterRequest,
@@ -8,16 +11,13 @@ from app.schemas.auth import (
     TokenResponse,
     UserResponse,
 )
-from app.services.auth_service import register_user, authenticate_user, create_user_token
-from app.api.dependencies import (
-    get_current_user,
-    require_worker,
-    require_lender,
-    require_admin,
-)
+from app.services.auth_service import register_user, authenticate_user, create_user_token, get_user_by_email
+from app.api.deps import get_current_user
 from app.models.user import User
+from app.services.identity.identity_service import IdentityService
 
 router = APIRouter()
+identity_service = IdentityService()
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED, summary="Register User")
 def register(req: RegisterRequest, db: Session = Depends(get_db)):
@@ -37,17 +37,39 @@ def login(req: LoginRequest, db: Session = Depends(get_db)):
     access_token = create_user_token(user)
     return TokenResponse(access_token=access_token, token_type="bearer")
 
-from pydantic import BaseModel
-from typing import Optional
-from app.models.enums import UserRole
-from app.models.worker_profile import WorkerProfile
-from app.core.security import hash_password
-from datetime import datetime, timezone
-import uuid
+
+class DemoLoginRequest(BaseModel):
+    role: str  # "LENDER" or "ADMIN"
+
+
+@router.post("/demo-login", response_model=TokenResponse, summary="Demo Institutional Login (Development Only)")
+def demo_login(req: DemoLoginRequest, db: Session = Depends(get_db)):
+    """
+    Issues a token for a pre-seeded demo institutional account strictly when APP_ENV == 'development'.
+    Avoids embedding credentials in frontend source code.
+    """
+    if settings.APP_ENV != "development":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not available outside development mode.")
+
+    role_map = {
+        "LENDER": "priya.lender@example.com",
+        "ADMIN": "admin@credbridge.com",
+    }
+    email = role_map.get(req.role.upper())
+    if not email:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Unsupported demo role.")
+
+    user = get_user_by_email(db, email)
+    if not user or not user.is_active:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Demo account not seeded.")
+
+    access_token = create_user_token(user)
+    return TokenResponse(access_token=access_token, token_type="bearer")
+
 
 class DigiLockerLoginRequest(BaseModel):
     session_id: Optional[str] = None
-    masked_aadhaar: Optional[str] = "XXXXXXXX4821"
+    masked_aadhaar: Optional[str] = None
     name: Optional[str] = "Ravi Kumar"
     is_new_user: Optional[bool] = False
     phone: Optional[str] = "+91 98765 43210"
@@ -62,14 +84,16 @@ class DigiLockerLoginResponse(BaseModel):
     mode: Optional[str] = "DEMO MODE"
     user: UserResponse
 
-from app.services.identity.identity_service import IdentityService
-identity_service = IdentityService()
 
 @router.get("/demo-users", summary="Get 10 Synthetic Demo Identities for DigiLocker Mock Mode")
 def get_demo_users():
     """
     Returns the 10 synthetic demo identities for DEMO MODE DigiLocker authentication.
+    Disabled outside development mode.
     """
+    if settings.APP_ENV != "development":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not available outside development mode.")
+
     from app.scripts.seed_mock_data import DEMO_WORKERS
     return [
         {
@@ -90,7 +114,7 @@ def get_demo_users():
 @router.get("/digilocker/session", summary="Initiate DigiLocker Authentication Session")
 def get_digilocker_session():
     """
-    Returns session initialization details, including active mode (DEMO MODE vs PRODUCTION).
+    Returns session initialization details for simulated DigiLocker DEMO MODE.
     """
     return identity_service.initiate_digilocker_auth()
 
@@ -98,7 +122,7 @@ def get_digilocker_session():
 @router.post("/digilocker-login", response_model=DigiLockerLoginResponse, summary="Authenticate Worker via DigiLocker")
 def digilocker_login(req: DigiLockerLoginRequest, db: Session = Depends(get_db)):
     """
-    Authenticates worker through DigiLocker identity verification.
+    Authenticates worker through DigiLocker identity verification (Demo Sandbox).
     If the worker exists, returns JWT token directly.
     If new user, provisions worker profile with verified Aadhaar metadata.
     """
@@ -127,28 +151,3 @@ def get_me(current_user: User = Depends(get_current_user)):
     Protected endpoint returning current authenticated user profile and associated role profile.
     """
     return current_user
-
-# Protected Role Verification Test Endpoints
-@router.get("/test-worker", summary="Test Worker Authorization")
-def test_worker_auth(current_user: User = Depends(require_worker)):
-    return {
-        "status": "ok",
-        "message": f"Worker access granted to {current_user.email}",
-        "role": current_user.role.value
-    }
-
-@router.get("/test-lender", summary="Test Lender Authorization")
-def test_lender_auth(current_user: User = Depends(require_lender)):
-    return {
-        "status": "ok",
-        "message": f"Lender access granted to {current_user.email}",
-        "role": current_user.role.value
-    }
-
-@router.get("/test-admin", summary="Test Admin Authorization")
-def test_admin_auth(current_user: User = Depends(require_admin)):
-    return {
-        "status": "ok",
-        "message": f"Admin access granted to {current_user.email}",
-        "role": current_user.role.value
-    }

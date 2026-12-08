@@ -19,7 +19,7 @@ export const AdminSettingsPage: React.FC = () => {
 
   // Integrations Form State
   const [integrationsForm, setIntegrationsForm] = useState({
-    digilockerClientId: 'DL_LIVE_CREDBRIDGE_90812',
+    digilockerClientId: 'DL_SANDBOX_DEMO_MODE',
     aaGatewayEnvironment: 'SANDBOX',
     pdfRetentionDays: '90',
   });
@@ -174,8 +174,7 @@ export const AdminSettingsPage: React.FC = () => {
                 onChange={(e) => setIntegrationsForm({ ...integrationsForm, aaGatewayEnvironment: e.target.value })}
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 font-semibold text-[#18181B] focus:outline-none focus:border-[#FF6600]"
               >
-                <option value="SANDBOX">Sandbox / Simulation Rail</option>
-                <option value="PRODUCTION">Production Live RBI-AA Rail</option>
+                <option value="SANDBOX">Sandbox / Simulation Rail (Active)</option>
               </select>
             </div>
           </div>

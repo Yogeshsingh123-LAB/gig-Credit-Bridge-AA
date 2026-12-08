@@ -173,20 +173,20 @@ def test_role_authorization_matrix():
         "password": "password123"
     }).json()["access_token"]
 
-    # Worker accesses /test-worker -> 200
-    res = client.get("/api/v1/auth/test-worker", headers={"Authorization": f"Bearer {worker_token}"})
+    # Worker accesses worker-only /reports -> 200
+    res = client.get("/api/v1/reports", headers={"Authorization": f"Bearer {worker_token}"})
     assert res.status_code == 200
 
-    # Worker accesses /test-lender -> 403 Forbidden
-    res = client.get("/api/v1/auth/test-lender", headers={"Authorization": f"Bearer {worker_token}"})
+    # Worker accesses lender-only /lender/dashboard -> 403 Forbidden
+    res = client.get("/api/v1/lender/dashboard", headers={"Authorization": f"Bearer {worker_token}"})
     assert res.status_code == 403
 
-    # Lender accesses /test-lender -> 200
-    res = client.get("/api/v1/auth/test-lender", headers={"Authorization": f"Bearer {lender_token}"})
+    # Lender accesses lender-only /lender/dashboard -> 200
+    res = client.get("/api/v1/lender/dashboard", headers={"Authorization": f"Bearer {lender_token}"})
     assert res.status_code == 200
 
-    # Lender accesses /test-worker -> 403 Forbidden
-    res = client.get("/api/v1/auth/test-worker", headers={"Authorization": f"Bearer {lender_token}"})
+    # Lender accesses worker-only /reports -> 403 Forbidden
+    res = client.get("/api/v1/reports", headers={"Authorization": f"Bearer {lender_token}"})
     assert res.status_code == 403
 
 def test_login_email_case_normalization():

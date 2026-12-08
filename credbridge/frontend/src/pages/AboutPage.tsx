@@ -94,7 +94,7 @@ export const AboutPage: React.FC = () => {
               </div>
               <h3 className="text-lg font-extrabold text-[#18181B]">Our Solution</h3>
               <p className="text-xs text-[#71717A] leading-relaxed font-medium">
-                Using RBI-regulated Account Aggregators, we aggregate multi-platform earnings into 12-month deterministic analytics, creating an bank-ready Credit Passport.
+                Using a consent-driven Account Aggregator architecture (simulated sandbox in demo mode), we aggregate multi-platform earnings into 12-month deterministic analytics, creating a bank-ready Credit Passport.
               </p>
             </div>
 

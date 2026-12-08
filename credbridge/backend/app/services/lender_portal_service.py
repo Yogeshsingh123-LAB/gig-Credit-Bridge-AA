@@ -174,7 +174,7 @@ def verify_report(
     worker = report.worker
     worker_user = worker.user if worker else None
     worker_name = "Authorized Worker"
-    masked_aadhaar = "XXXXXXXX4821"
+    masked_aadhaar = "Not provided"
     identity_status = "VERIFIED"
     identity_source = "DigiLocker"
 
@@ -331,7 +331,7 @@ def get_lender_reports(
         w = r.worker
         w_user = w.user if w else None
         worker_name = w_user.name if w_user else "Authorized Worker"
-        masked_aadhaar = (w.masked_aadhaar if w else None) or "XXXXXXXX4821"
+        masked_aadhaar = (w.masked_aadhaar if w else None) or "Not provided"
 
         items.append({
             "id": r.id,
@@ -392,7 +392,7 @@ def get_lender_report_detail(
     worker = report.worker
     worker_user = worker.user if worker else None
     worker_name = "Authorized Worker"
-    masked_aadhaar = "XXXXXXXX4821"
+    masked_aadhaar = "Not provided"
     city = None
     occupation = None
     experience_months = 0
@@ -467,7 +467,7 @@ def generate_lender_report_pdf(
     user = worker.user if worker else None
 
     worker_name = (user.name if user and user.name else "Authorized Worker")
-    masked_aadhaar = (worker.masked_aadhaar if worker and worker.masked_aadhaar else "XXXXXXXX4821")
+    masked_aadhaar = (worker.masked_aadhaar if worker and worker.masked_aadhaar else "Not provided")
 
     snapshot = FinalReportSnapshot(
         report_id=report.report_id or report.report_number,
@@ -492,7 +492,8 @@ def generate_lender_report_pdf(
         signature=report.signature,
         signature_algorithm=report.signature_algorithm or "Ed25519",
         key_version=report.key_version or "v1",
-        status=report.status or "ACTIVE"
+        status=report.status or "ACTIVE",
+        is_demo=bool(getattr(report, "is_demo", False))
     )
 
     log_audit_action(

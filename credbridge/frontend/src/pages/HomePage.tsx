@@ -67,7 +67,7 @@ export const HomePage: React.FC = () => {
                 <div className="w-4 h-4 rounded-full bg-[#10B981]/20 flex items-center justify-center">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#34D399]" />
                 </div>
-                <span>RBI-regulated Account Aggregator</span>
+                <span>Account Aggregator-Ready Architecture (Demo Sandbox)</span>
               </div>
               <div className="flex items-center space-x-2">
                 <div className="w-4 h-4 rounded-full bg-[#10B981]/20 flex items-center justify-center">

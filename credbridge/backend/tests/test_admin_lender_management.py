@@ -10,9 +10,11 @@ from app.models.lender_organization import LenderOrganization
 from app.models.lender_profile import LenderProfile
 from app.models.audit_log import AuditLog
 
+from app.services.admin_service import get_demo_passwords
+
 client = TestClient(app)
 
-def get_auth_token(email: str, password: str = "Password123!") -> str:
+def get_auth_token(email: str, password: str) -> str:
     res = client.post("/api/v1/auth/login", json={"email": email, "password": password})
     assert res.status_code == 200, f"Login failed for {email}: {res.text}"
     return res.json()["access_token"]
@@ -20,19 +22,22 @@ def get_auth_token(email: str, password: str = "Password123!") -> str:
 
 @pytest.fixture
 def admin_headers():
-    token = get_auth_token("admin@demo.credbridge.local", "Admin@123456")
+    demo_admin_pwd, _ = get_demo_passwords()
+    token = get_auth_token("admin@demo.credbridge.local", demo_admin_pwd)
     return {"Authorization": f"Bearer {token}"}
 
 
 @pytest.fixture
 def lender_finance_admin_headers():
-    token = get_auth_token("lender-admin@demo-finance.local", "Password123!")
+    _, demo_user_pwd = get_demo_passwords()
+    token = get_auth_token("lender-admin@demo-finance.local", demo_user_pwd)
     return {"Authorization": f"Bearer {token}"}
 
 
 @pytest.fixture
 def lender_capital_admin_headers():
-    token = get_auth_token("lender-admin@demo-capital.local", "Password123!")
+    _, demo_user_pwd = get_demo_passwords()
+    token = get_auth_token("lender-admin@demo-capital.local", demo_user_pwd)
     return {"Authorization": f"Bearer {token}"}
 
 

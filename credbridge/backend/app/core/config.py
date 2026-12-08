@@ -1,5 +1,5 @@
 import os
-from typing import List, Union
+from typing import List, Optional, Union
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -12,6 +12,10 @@ class Settings(BaseSettings):
     
     # Database
     DATABASE_URL: str = "postgresql://postgres:password@localhost:5432/credbridge"
+    ALLOW_SQLITE_FALLBACK: bool = False
+
+    # Public Verification Portal Base URL (used in PDF QR codes)
+    VERIFY_BASE_URL: str = "http://localhost:5173"
     
     # CORS
     CORS_ORIGINS: Union[List[str], str] = [
@@ -30,10 +34,19 @@ class Settings(BaseSettings):
             return v
         raise ValueError(v)
     
-    # JWT Configuration Placeholders (Phase 1 config only)
-    JWT_SECRET_KEY: str = "dev-secret-key-change-in-production"
+    # Security Secrets (required from environment; never hardcoded)
+    SECRET_KEY: str
+    ED25519_PRIVATE_KEY: Optional[str] = None
+    JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+
+    @field_validator("SECRET_KEY", "JWT_SECRET_KEY")
+    @classmethod
+    def validate_non_empty_secret(cls, v: str, info) -> str:
+        if not v or not v.strip():
+            raise ValueError(f"{info.field_name} must be set to a non-empty value via environment variables.")
+        return v
 
     model_config = SettingsConfigDict(
         env_file=".env",

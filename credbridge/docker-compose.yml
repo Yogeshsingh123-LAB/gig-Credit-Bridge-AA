@@ -25,20 +25,23 @@ services:
       dockerfile: ./backend/Dockerfile
     container_name: credbridge-backend
     restart: always
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8001
     ports:
       - "8001:8001"
     environment:
+      - APP_ENV=${APP_ENV:-production}
       - DATABASE_URL=postgresql://credbridge_user:credbridge_password@postgres:5432/credbridge_db
-      - SECRET_KEY=dev-secret-key-change-in-production
-      - FRONTEND_URL=http://localhost:5173
-      - PYTHONPATH=/app:/app/backend
+      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY must be set}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set}
+      - VERIFY_BASE_URL=${VERIFY_BASE_URL:-http://localhost:5173}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173}
+      - PYTHONPATH=/app:/app/credbridge:/app/credbridge/backend
     depends_on:
       postgres:
         condition: service_healthy
     volumes:
-      - ./backend:/app/backend
-      - ./intelligence:/app/intelligence
+      - ./backend:/app/credbridge/backend
+      - ./intelligence:/app/credbridge/intelligence
 
   frontend:
     build:
@@ -49,7 +52,7 @@ services:
     ports:
       - "5173:5173"
     environment:
-      - VITE_API_URL=http://localhost:8001
+      - VITE_API_URL=${VITE_API_URL:-http://localhost:8001}
     depends_on:
       - backend
 

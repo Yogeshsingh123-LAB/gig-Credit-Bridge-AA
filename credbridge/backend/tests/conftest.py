@@ -1,3 +1,12 @@
+import os
+import secrets
+
+# Configure ephemeral test-only environment variables before importing app settings
+os.environ.setdefault("APP_ENV", "development")
+os.environ.setdefault("DATABASE_URL", "sqlite:///./test_credbridge.db")
+os.environ.setdefault("SECRET_KEY", secrets.token_hex(32))
+os.environ.setdefault("JWT_SECRET_KEY", secrets.token_hex(32))
+
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker

@@ -167,7 +167,7 @@ export const VerifyReportPage: React.FC = () => {
                   <span className="text-slate-500 font-medium">Digital Signature Status</span>
                   <div className="flex items-center space-x-2 text-sm font-bold text-emerald-400">
                     <ShieldCheck className="w-4 h-4" />
-                    <span>VALID (HMAC-SHA256 Verified)</span>
+                    <span>VALID (Ed25519 Verified)</span>
                   </div>
                   <span className="text-[11px] text-slate-400 block">Server-side signing key authenticated</span>
                 </div>
@@ -185,7 +185,7 @@ export const VerifyReportPage: React.FC = () => {
               <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-[11px] text-slate-400 space-y-1">
                 <div className="font-semibold text-slate-300">Privacy Protection Notice</div>
                 <div>
-                  To protect worker data rights under the RBI Account Aggregator framework, this public verification interface confirms cryptographic integrity without exposing bank account masks or transaction amounts.
+                  To protect worker data rights, this public verification interface confirms cryptographic integrity without exposing bank account masks or transaction amounts.
                 </div>
               </div>
             </div>

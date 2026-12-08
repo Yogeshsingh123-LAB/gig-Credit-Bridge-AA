@@ -8,6 +8,7 @@ interface AuthContextType {
   role: UserRole | null;
   isLoading: boolean;
   login: (email: string, pass: string) => Promise<UserRole>;
+  demoLogin: (demoRole: 'LENDER' | 'ADMIN') => Promise<UserRole>;
   loginWithDigiLocker: (data?: any) => Promise<UserRole>;
   switchRoleDemo: (newRole: UserRole) => void;
   register: (name: string, email: string, pass: string, role: 'WORKER' | 'LENDER') => Promise<void>;
@@ -104,6 +105,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const demoLogin = async (demoRole: 'LENDER' | 'ADMIN'): Promise<UserRole> => {
+    const data = await apiService.demoLogin(demoRole);
+    localStorage.setItem('token', data.access_token);
+    setToken(data.access_token);
+    const userData = await apiService.getMe();
+    setUser(userData);
+    localStorage.setItem('demo_user_role', userData.role);
+    localStorage.setItem('demo_user_email', userData.email);
+    localStorage.setItem('demo_user_name', userData.name);
+    return userData.role;
+  };
+
   const loginWithDigiLocker = async (params?: any): Promise<UserRole> => {
     try {
       const data = await apiService.loginWithDigiLocker(params);
@@ -178,6 +191,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       role: user?.role || null,
       isLoading,
       login,
+      demoLogin,
       loginWithDigiLocker,
       switchRoleDemo,
       register,

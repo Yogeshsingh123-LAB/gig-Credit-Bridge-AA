@@ -62,9 +62,9 @@ CredBridge strictly enforces deterministic financial calculations:
 | **Frontend** | React 18, Vite, TypeScript, Tailwind CSS | Modular SPA running on `http://localhost:5173` |
 | **Icons & UI** | Lucide React, Recharts | Plus Jakarta Sans typography, custom design system |
 | **Backend** | Python 3.11+, FastAPI, Uvicorn | High-performance async REST API on `http://localhost:8001` |
-| **ORM & DB** | SQLAlchemy 2.0, Pydantic v2, SQLite / PostgreSQL | 13 relational ORM models with strict validation |
-| **PDF Engine** | ReportLab, `pypdf`, `qrcode` | Vector-precise PDF engine with TrueType font rendering |
-| **Testing** | Pytest | 29 passing automated integration and regression tests |
+| **ORM & DB** | SQLAlchemy 2.0, Pydantic v2, Alembic, SQLite / PostgreSQL | 19 model files (18 relational tables + enums) with Alembic baseline migration |
+| **PDF Engine** | ReportLab, `qrcode`, `cryptography` | Vector-precise PDF engine with TrueType font rendering & Ed25519 signing |
+| **Testing** | Pytest | 77 passing automated integration, intelligence, and regression tests |
 | **DevOps** | Docker, Docker Compose, Windows Batch Scripts | 1-click startup via `run.bat` |
 
 ---
@@ -73,26 +73,30 @@ CredBridge strictly enforces deterministic financial calculations:
 
 ```text
 SSIT / CredBridge Monorepo
-├── backend/                  # FastAPI REST API + SQLAlchemy ORM (Port 8001)
-│   ├── app/
-│   │   ├── api/v1/          # REST route handlers (/auth, /reports, /financial/accounts, /admin, etc.)
-│   │   ├── core/            # Security (JWT, bcrypt), config, logging
-│   │   ├── models/          # 13 SQLAlchemy ORM Models (User, WorkerProfile, IncomeReport, etc.)
-│   │   ├── services/        # ReportValidator, PDFService, WorkerWorkflowService
-│   │   └── scripts/         # Mock data seeding & synthetic generator
-│   └── tests/               # Pytest suite with PDF snapshot regression tests
-├── frontend/                 # React 18 + Vite + TypeScript SPA (Port 5173)
-│   ├── public/              # Brand logos and static assets
-│   ├── src/
-│   │   ├── components/      # CredBridgeLogo, ErrorBoundary, Shared UI components
-│   │   ├── context/         # AuthContext with role-based routing
-│   │   ├── layouts/         # WorkerLayout, LenderLayout, AdminLayout, MainLayout
-│   │   ├── pages/           # Worker, Lender, Admin, and Public landing pages
-│   │   ├── routes/          # Protected routing matrix
-│   │   └── services/        # Axios API client
-│   └── package.json
-├── credbridge/               # Mirrored project package
-├── docs/                     # System architecture, API, and demo guides
+├── credbridge/
+│   ├── backend/              # FastAPI REST API + SQLAlchemy ORM (Port 8001)
+│   │   ├── alembic/          # Database migrations covering all 18 table models
+│   │   ├── app/
+│   │   │   ├── api/v1/       # REST route handlers (/auth, /reports, /financial/accounts, /admin, etc.)
+│   │   │   ├── core/         # Security (JWT, bcrypt), config, logging
+│   │   │   ├── models/       # 19 model files (18 relational ORM tables + enums)
+│   │   │   ├── providers/    # Simulated DigiLocker & Mock AA providers (Demo Mode)
+│   │   │   ├── services/     # ReportValidator, PDFService, CryptoService (Ed25519), WorkerWorkflowService
+│   │   │   └── scripts/      # Mock data seeding & synthetic generator
+│   │   └── tests/            # 49 Pytest backend & PDF regression tests
+│   ├── intelligence/         # Analytics & consistency scoring engine (28 Pytest tests)
+│   ├── frontend/             # React 18 + Vite + TypeScript SPA (Port 5173)
+│   │   ├── public/           # Brand logos and static assets
+│   │   ├── src/
+│   │   │   ├── components/   # CredBridgeLogo, ErrorBoundary, Shared UI components
+│   │   │   ├── context/      # AuthContext with role-based routing
+│   │   │   ├── layouts/      # WorkerLayout, LenderLayout, AdminLayout, MainLayout
+│   │   │   ├── pages/        # Worker, Lender, Admin, and Public landing pages
+│   │   │   ├── routes/       # Protected routing matrix
+│   │   │   └── services/     # Axios API client
+│   │   └── package.json
+│   ├── database/             # Database schema documentation
+│   └── docs/                 # System architecture, API, analytics, and demo guides
 ├── docker-compose.yml        # Multi-container orchestration
 ├── run.bat                   # 1-Click launcher script for Windows
 └── README.md                 # Master repository guide
@@ -116,58 +120,60 @@ run.bat
 
 #### 1. Backend (Port 8001)
 ```bash
-cd backend
+cd credbridge/backend
 python -m venv .venv
 .\.venv\Scripts\activate
 pip install -r requirements.txt
+# Set required environment variables (never hardcode secrets):
+# SECRET_KEY, JWT_SECRET_KEY, DATABASE_URL, APP_ENV=development
+alembic upgrade head
+$env:PYTHONPATH = "..;."
 uvicorn app.main:app --port 8001 --reload
 ```
 
 #### 2. Frontend (Port 5173)
 ```bash
-cd frontend
+cd credbridge/frontend
 npm install
 npm run dev
 ```
 
 ---
 
-## 🔑 Pre-Seeded Demo Credentials
+## 🔑 Pre-Seeded Demo Mode (`APP_ENV=development` only)
 
-### 1. Gig Workers (DigiLocker Demo Mode)
+Demo accounts are seeded **only** when `APP_ENV=development` and never in production.
+Demo reports generated via the Simulated Account Aggregator sandbox are watermarked `SYNTHETIC / DEMO DATA`.
+
+### 1. Gig Workers (Simulated DigiLocker Demo Mode)
 Select any of the 10 pre-loaded identities directly from the `/login` screen:
-1. **Aarav Sharma** — Zomato Delivery Partner (Bengaluru)
-2. **Rajesh Patel** — Uber Driver (Mumbai)
-3. **Sunita Verma** — Swiggy Food Partner (Delhi NCR)
-4. **Vikram Singh** — Urban Company Home Salon Specialist (Hyderabad)
-5. **Sneha Kulkarni** — Zepto Last-Mile Associate (Pune)
-6. **Mohammed Rizwan** — Blinkit Store Picker / Dispatcher (Chennai)
-7. **Ananya Das** — Swiggy Instamart Rider (Kolkata)
-8. **Deepak Yadav** — Uber Auto Driver (Jaipur)
-9. **Pooja Nair** — Urban Company Appliance Repair Tech (Kochi)
-10. **Manoj Tiwari** — Zomato Delivery Associate (Ahmedabad)
+1. **Aarav Sharma** — Bengaluru (Uber, Zomato)
+2. **Rohan Patel** — Mumbai (Ola)
+3. **Vikram Kumar** — Delhi NCR (Amazon)
+4. **Rahul Verma** — Hyderabad (Swiggy, Zomato)
+5. **Aditya Mehta** — Pune (Zepto)
+6. **Karan Shah** — Ahmedabad (Uber)
+7. **Nikhil Joshi** — Bengaluru (Uber, Zomato, Swiggy, Blinkit)
+8. **Arjun Yadav** — Kolkata (Ola)
+9. **Manish Gupta** — Jaipur (Zomato)
+10. **Sahil Desai** — Surat (Uber, Urban Company, Swiggy)
 
 ### 2. Institutional & Admin Access
-Click **"Lender / Institutional Access →"** on the `/login` screen:
-
-| Role | Email Address | Password | Quick Fill Action |
-| :--- | :--- | :--- | :--- |
-| **Institutional Lender** | `priya.lender@example.com` | `Password123!` | Click **"Use Demo Lender"** |
-| **System Administrator** | `admin@credbridge.internal` | `AdminPassword123!` | Click **"Use Demo Admin"** |
+Click **"Lender / Institutional Access →"** on the `/login` screen and use **"Use Demo Lender"** or **"Use Demo Admin"** (powered by the development-only `/api/v1/auth/demo-login` endpoint; configure custom dev passwords via `DEMO_USER_PASSWORD` / `DEMO_ADMIN_PASSWORD` env vars if needed).
 
 ---
 
 ## 🧪 Testing & Verification
 
-Run the comprehensive automated test suite:
+Run the comprehensive automated test suite from `credbridge/`:
 
 ```bash
-cd backend
-$env:PYTHONPATH = ".;../credbridge"
-.\.venv\Scripts\python.exe -m pytest tests -v
+cd credbridge
+$env:PYTHONPATH = ".;backend"
+.\backend\.venv\Scripts\python.exe -m pytest backend/tests intelligence/tests -v
 ```
 
-All 29 integration and regression tests pass, verifying:
+All 77 integration, intelligence, and regression tests pass (49 backend + 28 intelligence), verifying:
 - PDF snapshot validation (`test_report_pdf_matches_snapshot`)
 - Mathematical reconciliation invariants
 - Authentication and role-based access control

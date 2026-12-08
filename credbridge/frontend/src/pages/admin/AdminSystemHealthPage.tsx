@@ -8,7 +8,7 @@ import { apiService } from '../../services/api';
 interface ServiceStatus {
   name: string;
   category: string;
-  status: 'OPERATIONAL' | 'DEGRADED' | 'MAINTENANCE';
+  status: 'OPERATIONAL' | 'SIMULATED' | 'DEGRADED' | 'MAINTENANCE';
   latency: string;
   uptime: string;
   lastChecked: string;
@@ -17,8 +17,8 @@ interface ServiceStatus {
 const INITIAL_SERVICES: ServiceStatus[] = [
   { name: 'Core API Gateway', category: 'API Infrastructure', status: 'OPERATIONAL', latency: '24 ms', uptime: '99.98%', lastChecked: 'Just now' },
   { name: 'PostgreSQL Primary DB', category: 'Database Storage', status: 'OPERATIONAL', latency: '4 ms', uptime: '99.99%', lastChecked: 'Just now' },
-  { name: 'DigiLocker Identity Rail', category: 'Third-Party Auth', status: 'OPERATIONAL', latency: '142 ms', uptime: '99.90%', lastChecked: '1 min ago' },
-  { name: 'Account Aggregator (AA) Gateway', category: 'Banking Data', status: 'OPERATIONAL', latency: '180 ms', uptime: '99.85%', lastChecked: 'Just now' },
+  { name: 'DigiLocker Identity Rail', category: 'Third-Party Auth', status: 'SIMULATED', latency: '0 ms (Mock)', uptime: 'Sandbox', lastChecked: 'Just now' },
+  { name: 'Account Aggregator (AA) Gateway', category: 'Banking Data', status: 'SIMULATED', latency: '0 ms (Mock)', uptime: 'Sandbox', lastChecked: 'Just now' },
   { name: 'PDF Generation Engine', category: 'Document Processing', status: 'OPERATIONAL', latency: '45 ms', uptime: '100%', lastChecked: 'Just now' },
   { name: 'Ed25519 Cryptographic Vault', category: 'Security & PKI', status: 'OPERATIONAL', latency: '2 ms', uptime: '100%', lastChecked: 'Just now' },
   { name: 'Redis In-Memory Cache', category: 'Caching Layer', status: 'OPERATIONAL', latency: '1 ms', uptime: '99.99%', lastChecked: 'Just now' },
@@ -177,14 +177,22 @@ export const AdminSystemHealthPage: React.FC = () => {
                   </td>
                   <td className="px-6 py-4 text-[#71717A]">{svc.category}</td>
                   <td className="px-6 py-4">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      ● OPERATIONAL
-                    </span>
+                    {svc.status === 'SIMULATED' ? (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-50 text-amber-700 border border-amber-200">
+                        ● SIMULATED
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        ● {svc.status}
+                      </span>
+                    )}
                   </td>
                   <td className="px-6 py-4 font-mono font-bold text-slate-700">{svc.latency}</td>
                   <td className="px-6 py-4 font-mono text-emerald-600 font-bold">{svc.uptime}</td>
                   <td className="px-6 py-4 text-right">
-                    <span className="text-[11px] text-emerald-600 font-bold">100% Healthy</span>
+                    <span className={`text-[11px] font-bold ${svc.status === 'SIMULATED' ? 'text-amber-600' : 'text-emerald-600'}`}>
+                      {svc.status === 'SIMULATED' ? 'Demo Sandbox' : '100% Healthy'}
+                    </span>
                   </td>
                 </tr>
               ))}

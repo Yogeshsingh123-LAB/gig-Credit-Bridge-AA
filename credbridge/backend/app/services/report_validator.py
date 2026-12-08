@@ -92,6 +92,7 @@ class FinalReportSnapshot:
     signature_algorithm: str = "Ed25519"
     key_version: str = "v1"
     status: str = "ACTIVE"
+    is_demo: bool = False
 
     @property
     def issued_at_ist(self) -> str:

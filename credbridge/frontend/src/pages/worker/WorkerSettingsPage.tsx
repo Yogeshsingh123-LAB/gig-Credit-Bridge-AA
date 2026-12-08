@@ -9,7 +9,7 @@ export const WorkerSettingsPage: React.FC = () => {
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
 
   const workerProfile = user?.worker_profile;
-  const maskedAadhaar = workerProfile?.masked_aadhaar || 'XXXXXXXX4821';
+  const maskedAadhaar = workerProfile?.masked_aadhaar || 'Not provided';
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();

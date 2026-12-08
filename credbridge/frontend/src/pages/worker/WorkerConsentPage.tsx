@@ -175,10 +175,10 @@ export const WorkerConsentPage: React.FC = () => {
             />
             <div className="space-y-1">
               <span className="text-xs font-semibold text-slate-200 block leading-relaxed">
-                I authorize CredBridge to access my authorized financial data through the Account Aggregator ecosystem for the sole purpose of generating a Verified Gig Income Report for the last 12 months.
+                I authorize CredBridge (Simulated Sandbox Mode) to read my demo financial data for generating a 12-month Verified Gig Income Report.
               </span>
               <span className="text-[11px] text-slate-400 block">
-                Consent is managed securely under RBI Account Aggregator guidelines.
+                Consent is modeled on Account Aggregator guidelines (Demo Sandbox — no live bank connection).
               </span>
             </div>
           </label>
@@ -242,11 +242,11 @@ export const WorkerConsentPage: React.FC = () => {
             <div className="space-y-0.5">
               <span className="text-xs font-bold text-white uppercase tracking-wider">Account Aggregator Protocol</span>
               <p className="text-xs text-slate-400">
-                Data access is strictly read-only, time-bounded, and governed under the Reserve Bank of India (RBI) Account Aggregator framework.
+                Data access is read-only, time-bounded, and modeled on the Account Aggregator framework (Simulated Demo Sandbox).
               </p>
             </div>
-            <span className="text-xs px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-semibold shrink-0">
-              RBI AA Compliant
+            <span className="text-xs px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/20 text-amber-400 font-semibold shrink-0">
+              Simulated AA Sandbox
             </span>
           </div>
 

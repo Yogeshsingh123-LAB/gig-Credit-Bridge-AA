@@ -62,9 +62,9 @@ def confirm_worker_identity(db: Session, worker: WorkerProfile) -> Dict[str, Any
     return {
         "status": "CONFIRMED",
         "name": worker.identity_name or worker.user.name,
-        "masked_aadhaar": worker.masked_aadhaar or "XXXXXXXX4821",
+        "masked_aadhaar": worker.masked_aadhaar or "Not provided",
         "identity_status": worker.identity_status,
-        "verification_source": worker.identity_source or "DigiLocker"
+        "verification_source": worker.identity_source or "DigiLocker Sandbox"
     }
 
 # --- 2. Account Aggregator Consent Flow ---
@@ -98,7 +98,7 @@ def create_or_request_aa_consent(
         start_date=s_date,
         end_date=e_date,
         consent_status=AAConsentStatus.ACTIVE,
-        provider="Account Aggregator (Sahamati Sandbox)",
+        provider="Mock Account Aggregator (Simulated Demo Mode)",
         consent_version="v1.0",
         granted_at=datetime.now(timezone.utc),
         expires_at=datetime.now(timezone.utc) + timedelta(days=90)
@@ -207,11 +207,10 @@ def process_authorized_data(
     today = date.today()
     start = today - timedelta(days=365)
 
-    # Automatically scan all supported gig platforms when none explicitly provided
+    # Automatically scan all supported real gig platforms when none explicitly provided
     all_supported_platforms = [
-        "QuickRide", "FoodDash", "UrbanMove", "ParcelGo", "TaskKart",
-        "Local Delivery Services", "Other Identified Gig Income",
-        "Uber", "Zomato", "Swiggy", "Ola", "Blinkit", "Zepto", "Urban Company", "Amazon"
+        "Uber", "Zomato", "Swiggy", "Ola", "Blinkit", "Zepto", "Urban Company", "Amazon",
+        "Local Delivery Services", "Other Identified Gig Income"
     ]
     sel_platforms = platforms if (platforms and len(platforms) > 0) else all_supported_platforms
 
@@ -470,6 +469,8 @@ def generate_income_report(
         if acc_records:
             accounts_analyzed = [f"{a.bank_name} {a.account_mask}" for a in acc_records]
 
+    data_source_label = "Simulated Account Aggregator (Demo / Synthetic Data)"
+
     # Deterministic canonical report payload for cryptographic integrity
     canonical_dict = {
         "report_id": report_id,
@@ -480,7 +481,7 @@ def generate_income_report(
         "months_analyzed": processed["months_analyzed"],
         "calculation_version": "v1.0",
         "accounts_analyzed": accounts_analyzed,
-        "data_source": "Account Aggregator (Authorized Financial Data)"
+        "data_source": data_source_label
     }
     canonical_str = canonicalize_report_data(canonical_dict)
     canonical_hash = compute_canonical_hash(canonical_str)
@@ -498,7 +499,7 @@ def generate_income_report(
         issued_at=now_utc,
         expires_at=expires_at,
         calculation_version="v1.0",
-        data_source="Account Aggregator (Authorized Financial Data)",
+        data_source=data_source_label,
         accounts_analyzed=accounts_analyzed,
         platforms_selected=platforms or ["Uber", "Zomato", "Swiggy"],
         verified_average_monthly_gig_income=processed["average_monthly_gig_income"],
@@ -511,7 +512,7 @@ def generate_income_report(
         income_consistency=processed.get("income_consistency", "High"),
         verification_confidence=processed["verification_confidence"],
         data_quality=processed["data_quality"],
-        methodology="Deterministic rule-based pattern matching of verified credit transactions against authorized financial statements. Excludes personal transfers, non-gig credits, and operating expenses.",
+        methodology="Deterministic rule-based pattern matching of credit transactions against simulated demo financial statements. Excludes personal transfers, non-gig credits, and operating expenses.",
         risk_flags=[],
         canonical_hash=canonical_hash,
         signature=signature,
@@ -519,7 +520,7 @@ def generate_income_report(
         key_version="v1",
         status="ACTIVE",
         report_status="ACTIVE",
-        is_demo=getattr(worker.user, "is_demo", False) if hasattr(worker, "user") and worker.user else True
+        is_demo=True
     )
 
     db.add(report)
@@ -532,8 +533,8 @@ def generate_income_report(
         report_id=report.report_id,
         worker_id=str(worker.id),
         worker_name=getattr(worker.user, "name", "Authorized Worker") if hasattr(worker, "user") and worker.user else "Authorized Worker",
-        masked_aadhaar=getattr(worker, "masked_aadhaar", "XXXXXXXX4821"),
-        accounts_analyzed=report.accounts_analyzed or ["HDFC Bank •••• 4521"],
+        masked_aadhaar=getattr(worker, "masked_aadhaar", None) or "Not provided",
+        accounts_analyzed=report.accounts_analyzed or ["Authorized Bank Account"],
         analysis_start_date=report.analysis_start_date.isoformat(),
         analysis_end_date=report.analysis_end_date.isoformat(),
         issued_at=report.issued_at,
@@ -551,7 +552,8 @@ def generate_income_report(
         signature=report.signature,
         signature_algorithm=report.signature_algorithm,
         key_version=report.key_version,
-        status=report.status
+        status=report.status,
+        is_demo=bool(report.is_demo)
     )
     ReportValidator.validate(val_snapshot)
 
@@ -591,7 +593,7 @@ def get_report_pdf_bytes(db: Session, worker: WorkerProfile, report_id: str) -> 
     masked_aadhaar = (
         getattr(worker, "masked_aadhaar", None)
         or getattr(user, "identity_provider_user_id", None)
-        or "XXXXXXXX4821"
+        or "Not provided"
     )
 
     snapshot = FinalReportSnapshot(
@@ -599,7 +601,7 @@ def get_report_pdf_bytes(db: Session, worker: WorkerProfile, report_id: str) -> 
         worker_id=str(worker.id),
         worker_name=worker_name,
         masked_aadhaar=masked_aadhaar,
-        accounts_analyzed=report.accounts_analyzed or ["HDFC Bank •••• 4521"],
+        accounts_analyzed=report.accounts_analyzed or ["Authorized Bank Account"],
         analysis_start_date=report.analysis_start_date.isoformat() if hasattr(report.analysis_start_date, 'isoformat') else str(report.analysis_start_date),
         analysis_end_date=report.analysis_end_date.isoformat() if hasattr(report.analysis_end_date, 'isoformat') else str(report.analysis_end_date),
         issued_at=report.issued_at or report.generated_at or datetime.now(timezone.utc),
@@ -617,7 +619,8 @@ def get_report_pdf_bytes(db: Session, worker: WorkerProfile, report_id: str) -> 
         signature=report.signature or "Ed25519 Server Signature",
         signature_algorithm=report.signature_algorithm or "Ed25519",
         key_version=report.key_version or "v1",
-        status=report.status or report.report_status or "ACTIVE"
+        status=report.status or report.report_status or "ACTIVE",
+        is_demo=bool(getattr(report, "is_demo", False))
     )
 
     return generate_report_pdf(snapshot)
@@ -778,7 +781,7 @@ def get_financial_recommendations(db: Session, worker: WorkerProfile) -> List[Di
             "indicative_range": "₹10,000 – ₹25,000",
             "fit_reasons": [
                 "Positive net cashflow observed across operating cycles",
-                "Account Aggregator verified bank statement evidence available"
+                "Simulated Account Aggregator demo statement available"
             ],
             "disclaimer": "This is not a loan approval. Final approval is subject to institutional underwriting.",
             "eligible_for_exploration": True

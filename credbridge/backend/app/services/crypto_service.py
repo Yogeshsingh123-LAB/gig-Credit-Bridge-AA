@@ -1,42 +1,48 @@
-import os
-import hmac
 import hashlib
 import json
-import uuid
 import secrets
 from datetime import datetime, timezone
-from typing import Dict, Any, Tuple
+from typing import Dict, Any
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ed25519
 
 from app.core.config import settings
 
-# Import Ed25519 from cryptography
-try:
-    from cryptography.hazmat.primitives.asymmetric import ed25519
-    from cryptography.exceptions import InvalidSignature
-    HAS_CRYPTOGRAPHY = True
-except ImportError:
-    HAS_CRYPTOGRAPHY = False
-
-SECRET_KEY = getattr(settings, "SECRET_KEY", "credbridge_secure_server_signature_key_2026")
 KEY_VERSION = "v1"
 
-def _get_ed25519_private_key():
+
+def _get_ed25519_private_key() -> ed25519.Ed25519PrivateKey:
     """
-    Derives an Ed25519 private key deterministically from the server's private secret.
-    The private key stays strictly server-side and is never exposed through APIs or sent to clients.
+    Loads the server's Ed25519 private key from environment configuration.
+    Supports an explicit ED25519_PRIVATE_KEY (PEM or 32-byte hex) or derives it from SECRET_KEY.
+    Fails fast if neither is configured.
     """
-    seed = hashlib.sha256(f"credbridge_ed25519_signing_seed_{SECRET_KEY}".encode("utf-8")).digest()
+    explicit_key = (settings.ED25519_PRIVATE_KEY or "").strip()
+    if explicit_key:
+        if "BEGIN PRIVATE KEY" in explicit_key:
+            loaded = serialization.load_pem_private_key(explicit_key.encode("utf-8"), password=None)
+            if not isinstance(loaded, ed25519.Ed25519PrivateKey):
+                raise RuntimeError("ED25519_PRIVATE_KEY must be an Ed25519 private key.")
+            return loaded
+        raw = bytes.fromhex(explicit_key)
+        return ed25519.Ed25519PrivateKey.from_private_bytes(raw)
+
+    secret_key = (settings.SECRET_KEY or "").strip()
+    if not secret_key:
+        raise RuntimeError("SECRET_KEY environment variable must be configured for report signing.")
+
+    seed = hashlib.sha256(f"credbridge_ed25519_signing_seed_{secret_key}".encode("utf-8")).digest()
     return ed25519.Ed25519PrivateKey.from_private_bytes(seed)
+
 
 def get_ed25519_public_key_hex() -> str:
     """
     Returns the server's public key in hex format for verifiers.
     """
-    if not HAS_CRYPTOGRAPHY:
-        return "UNAVAILABLE"
     priv = _get_ed25519_private_key()
     pub = priv.public_key()
-    from cryptography.hazmat.primitives import serialization
     return pub.public_bytes(
         encoding=serialization.Encoding.Raw,
         format=serialization.PublicFormat.Raw
@@ -83,41 +89,19 @@ def compute_canonical_hash(canonical_str: str) -> str:
 def sign_hash(canonical_hash: str) -> str:
     """
     Computes an Ed25519 digital signature of the canonical hash using the private server key.
-    Falls back to HMAC-SHA256 if cryptography is not available.
     """
-    if HAS_CRYPTOGRAPHY:
-        priv = _get_ed25519_private_key()
-        sig_bytes = priv.sign(canonical_hash.encode("utf-8"))
-        return sig_bytes.hex()
-    else:
-        return hmac.new(
-            SECRET_KEY.encode("utf-8"),
-            canonical_hash.encode("utf-8"),
-            hashlib.sha256
-        ).hexdigest()
+    priv = _get_ed25519_private_key()
+    sig_bytes = priv.sign(canonical_hash.encode("utf-8"))
+    return sig_bytes.hex()
 
 def verify_signature(canonical_hash: str, signature: str) -> bool:
     """
-    Verifies that the digital signature matches the Ed25519 or HMAC signature of the canonical hash.
+    Verifies that the digital signature matches the Ed25519 signature of the canonical hash.
     """
-    if HAS_CRYPTOGRAPHY:
-        try:
-            priv = _get_ed25519_private_key()
-            pub = priv.public_key()
-            pub.verify(bytes.fromhex(signature), canonical_hash.encode("utf-8"))
-            return True
-        except (InvalidSignature, ValueError):
-            # Try HMAC fallback for backward compatibility
-            expected = hmac.new(
-                SECRET_KEY.encode("utf-8"),
-                canonical_hash.encode("utf-8"),
-                hashlib.sha256
-            ).hexdigest()
-            return hmac.compare_digest(expected, signature)
-    else:
-        expected = hmac.new(
-            SECRET_KEY.encode("utf-8"),
-            canonical_hash.encode("utf-8"),
-            hashlib.sha256
-        ).hexdigest()
-        return hmac.compare_digest(expected, signature)
+    try:
+        priv = _get_ed25519_private_key()
+        pub = priv.public_key()
+        pub.verify(bytes.fromhex(signature), canonical_hash.encode("utf-8"))
+        return True
+    except (InvalidSignature, ValueError):
+        return False

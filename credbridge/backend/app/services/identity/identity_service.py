@@ -13,28 +13,28 @@ from app.services.auth_service import create_user_token
 
 class IdentityService:
     """
-    DigiLocker Identity Provider Service.
-    Supports mock/sandbox and production modes via DIGILOCKER_MODE environment variable.
-    Provisions and authenticates workers passwordlessly via verified government identity.
+    Simulated DigiLocker Identity Provider Service (DEMO MODE only).
+    Real DigiLocker OAuth2 integration is not implemented yet; configuring
+    DIGILOCKER_MODE=production fails fast rather than silently falling back to mock.
     """
 
     def __init__(self):
         self.mode = os.getenv("DIGILOCKER_MODE", "mock").lower()
         if self.mode == "production":
-            # Production DigiLocker OAuth2 provider would be instantiated here
-            self.provider: BaseDigiLockerProvider = MockDigiLockerProvider()
-        else:
-            self.provider: BaseDigiLockerProvider = MockDigiLockerProvider()
+            raise RuntimeError(
+                "DIGILOCKER_MODE=production is not supported: live DigiLocker OAuth2 integration is not implemented."
+            )
+        self.provider: BaseDigiLockerProvider = MockDigiLockerProvider()
 
     def is_demo_mode(self) -> bool:
-        return self.mode != "production"
+        return True
 
     def initiate_digilocker_auth(self, redirect_url: Optional[str] = None) -> Dict[str, Any]:
         """
-        Starts a DigiLocker session. In mock mode, explicitly flags DEMO MODE.
+        Starts a simulated DigiLocker session in DEMO MODE.
         """
         sess = self.provider.initiate_verification(worker_id="pending", redirect_url=redirect_url)
-        sess["mode"] = "DEMO MODE" if self.is_demo_mode() else "PRODUCTION"
+        sess["mode"] = "DEMO MODE"
         return sess
 
     def authenticate_or_register_worker(
@@ -49,24 +49,26 @@ class IdentityService:
         phone: Optional[str] = None
     ) -> Dict[str, Any]:
         """
-        Resolves or provisions a worker user atomically from DigiLocker identity.
+        Resolves or provisions a worker user atomically from DigiLocker Demo Sandbox identity.
         Never requires or stores passwords, OTPs, or username credentials.
         """
         verified_name = name or "Ravi Kumar"
-        uid_mask = masked_aadhaar or "XXXXXXXX4821"
+        uid_mask = masked_aadhaar
 
         user: Optional[User] = None
         is_new = False
 
         if not is_new_user:
-            # Check existing by identity_provider_user_id or name or known demo email
-            clean_email = f"{verified_name.lower().replace(' ', '.')}@demo.credbridge.internal"
-            user = db.query(User).filter(
-                (User.identity_provider_user_id == uid_mask) | 
-                (User.name == verified_name) |
-                (User.email == clean_email) |
+            clean_email = f"{verified_name.lower().replace(' ', '.')}@demo.credbridge.local"
+            filters = [
+                (User.name == verified_name),
+                (User.email == clean_email),
                 (User.email == "ravi.worker@example.com")
-            ).first()
+            ]
+            if uid_mask:
+                filters.append(User.identity_provider_user_id == uid_mask)
+            from sqlalchemy import or_
+            user = db.query(User).filter(or_(*filters)).first()
 
         if not user:
             # Auto-provision minimal worker profile
@@ -74,12 +76,13 @@ class IdentityService:
             new_id = uuid.uuid4().hex[:8]
             user = User(
                 name=verified_name,
-                identity_provider="DigiLocker",
+                identity_provider="DigiLocker Sandbox",
                 identity_provider_user_id=uid_mask,
-                email=f"worker.{new_id}@digilocker.credbridge.internal",
+                email=f"worker.{new_id}@digilocker.demo.credbridge.local",
                 password_hash=None,
                 role=UserRole.WORKER,
-                is_active=True
+                is_active=True,
+                is_demo=True
             )
             db.add(user)
             db.flush()

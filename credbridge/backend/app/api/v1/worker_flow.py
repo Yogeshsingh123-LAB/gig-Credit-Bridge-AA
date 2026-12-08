@@ -20,7 +20,7 @@ class DigiLockerVerifyRequest(BaseModel):
 class CreateConsentRequest(BaseModel):
     purpose: str = "Generate Verified Gig Income Report"
     data_types: List[str] = Field(default_factory=lambda: ["TRANSACTIONS", "PROFILE"])
-    selected_accounts: List[str] = Field(default_factory=lambda: ["acc_hdfc_4821", "acc_sbi_9217"])
+    selected_accounts: List[str] = Field(default_factory=lambda: ["acc_hdfc_4521", "acc_sbi_8912"])
     selected_sources: List[str] = Field(default_factory=lambda: ["Uber", "Zomato"])
     start_date: Optional[date] = None
     end_date: Optional[date] = None
@@ -72,7 +72,7 @@ def get_digilocker_status(
     return {
         "identity_status": worker.identity_status,
         "verification_source": worker.identity_source or "DigiLocker Sandbox",
-        "masked_aadhaar": worker.masked_aadhaar or "XXXXXXXX4821",
+        "masked_aadhaar": worker.masked_aadhaar or "Not provided",
         "verified_name": worker.identity_name or worker.user.name,
         "verified_at": worker.identity_verified_at
     }
@@ -435,7 +435,7 @@ def get_report_pdf_payload(
             "report_id": rep_id,
             "report_number": r.report_number,
             "worker_name": worker.identity_name or worker.user.name,
-            "masked_aadhaar": worker.masked_aadhaar or "XXXXXXXX4821",
+            "masked_aadhaar": worker.masked_aadhaar or "Not provided",
             "analysis_period": f"{r.analysis_start_date.strftime('%d %b %Y')} – {r.analysis_end_date.strftime('%d %b %Y')}",
             "verified_average_monthly_gig_income": f"₹{r.verified_average_monthly_gig_income:,.2f}",
             "total_verified_gig_income": f"₹{r.total_verified_gig_income:,.2f}",

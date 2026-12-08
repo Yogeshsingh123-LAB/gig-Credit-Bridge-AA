@@ -33,9 +33,9 @@ CredBridge is a production-quality financial verification platform designed for 
 ## 🛠️ Technology Stack
 
 - **Frontend**: React 18, Vite, TypeScript, Tailwind CSS, Lucide Icons, Recharts, React Router v6, Axios (Port 5173).
-- **Backend**: Python 3.11+, FastAPI, Uvicorn (Port 8001), SQLAlchemy 2.0 ORM, Pydantic v2, PostgreSQL / SQLite.
-- **PDF Engine**: ReportLab with TrueType font detection, NumberedCanvas, and dynamic QR generation.
-- **Testing**: Pytest automated test suite (29 / 29 passing tests).
+- **Backend**: Python 3.11+, FastAPI, Uvicorn (Port 8001), SQLAlchemy 2.0 ORM, Alembic (19 model files / 18 relational tables + enums), Pydantic v2, PostgreSQL / SQLite.
+- **PDF Engine**: ReportLab with TrueType font detection, NumberedCanvas, Ed25519 signing (`cryptography`), and dynamic QR generation (`qrcode`).
+- **Testing**: Pytest automated test suite (77 / 77 passing tests: 49 backend + 28 intelligence).
 - **DevOps**: Docker, Docker Compose, 1-Click Launch Script (`run.bat`).
 
 ---
@@ -43,26 +43,27 @@ CredBridge is a production-quality financial verification platform designed for 
 ## 📂 Monorepo Structure
 
 ```text
-SSIT / CredBridge Monorepo
+SSIT / CredBridge (`credbridge/`)
 ├── backend/                  # FastAPI REST API + SQLAlchemy ORM (Port 8001)
+│   ├── alembic/              # Database migrations covering all 18 table models
 │   ├── app/
-│   │   ├── api/v1/          # REST route handlers (/auth, /reports, /financial/accounts, etc.)
-│   │   ├── models/          # SQLAlchemy ORM Models (User, WorkerProfile, IncomeReport, etc.)
-│   │   ├── services/        # Business logic, PDF rendering & ReportValidator
-│   │   └── scripts/         # Mock data seeding & synthetic generator
-│   └── tests/               # Pytest suite with PDF snapshot regression tests
+│   │   ├── api/v1/           # REST route handlers (/auth, /reports, /financial/accounts, etc.)
+│   │   ├── models/           # 19 model files (18 SQLAlchemy ORM tables + enums)
+│   │   ├── providers/        # Simulated DigiLocker & Mock AA providers (Demo Mode)
+│   │   ├── services/         # Business logic, PDF rendering, Ed25519 CryptoService & ReportValidator
+│   │   └── scripts/          # Mock data seeding & synthetic generator
+│   └── tests/                # 49 Pytest tests including PDF snapshot regression
+├── intelligence/             # Analytics & scoring engine (28 Pytest tests)
 ├── frontend/                 # React 18 + Vite + TypeScript SPA (Port 5173)
 │   ├── src/
-│   │   ├── layouts/         # WorkerLayout, LenderLayout, AdminLayout, MainLayout
-│   │   ├── pages/           # Worker, Lender, and Admin application pages
-│   │   ├── services/        # Axios API client
-│   │   └── routes/          # Protected routing matrix
+│   │   ├── layouts/          # WorkerLayout, LenderLayout, AdminLayout, MainLayout
+│   │   ├── pages/            # Worker, Lender, and Admin application pages
+│   │   ├── services/         # Axios API client
+│   │   └── routes/           # Protected routing matrix
 │   └── package.json
-├── credbridge/               # Mirrored project directory
-├── docs/                     # System architecture, API, and demo guides
-├── docker-compose.yml        # Multi-container orchestration
+├── docs/                     # System architecture, API, analytics, and demo guides
 ├── Brain.md                  # System architecture memory & core invariants
-└── README.md                 # Master repository guide
+└── README.md                 # Package guide
 ```
 
 ---
@@ -104,11 +105,11 @@ npm run dev
 ## 🧪 Running Automated Tests
 
 ```bash
-cd backend
-$env:PYTHONPATH = ".;../credbridge"
-.\.venv\Scripts\python.exe -m pytest tests -v
+cd credbridge
+$env:PYTHONPATH = ".;backend"
+.\backend\.venv\Scripts\python.exe -m pytest backend/tests intelligence/tests -v
 ```
-All 29 integration tests and regression tests pass, including:
+All 77 integration, intelligence, and regression tests pass (49 backend + 28 intelligence), including:
 - PDF snapshot validation (`test_report_pdf_matches_snapshot`)
 - Mathematical reconciliation assertions
 - Authentication and role-based access controls
@@ -116,28 +117,25 @@ All 29 integration tests and regression tests pass, including:
 
 ---
 
-## 🔑 Pre-Seeded Demo Accounts
+## 🔑 Pre-Seeded Demo Mode (`APP_ENV=development` only)
 
-### 1. Gig Workers (DigiLocker Demo Mode)
+Demo accounts are seeded **only** when `APP_ENV=development` and never in production.
+
+### 1. Gig Workers (Simulated DigiLocker Demo Mode)
 Select any of the 10 pre-loaded identities directly from the `/login` screen:
-1. **Aarav Sharma** — Zomato Delivery Partner (Bengaluru)
-2. **Rajesh Patel** — Uber Driver (Mumbai)
-3. **Sunita Verma** — Swiggy Food Partner (Delhi NCR)
-4. **Vikram Singh** — Urban Company Home Salon Specialist (Hyderabad)
-5. **Sneha Kulkarni** — Zepto Last-Mile Associate (Pune)
-6. **Mohammed Rizwan** — Blinkit Store Picker / Dispatcher (Chennai)
-7. **Ananya Das** — Swiggy Instamart Rider (Kolkata)
-8. **Deepak Yadav** — Uber Auto Driver (Jaipur)
-9. **Pooja Nair** — Urban Company Appliance Repair Tech (Kochi)
-10. **Manoj Tiwari** — Zomato Delivery Associate (Ahmedabad)
+1. **Aarav Sharma** — Bengaluru (Uber, Zomato)
+2. **Rohan Patel** — Mumbai (Ola)
+3. **Vikram Kumar** — Delhi NCR (Amazon)
+4. **Rahul Verma** — Hyderabad (Swiggy, Zomato)
+5. **Aditya Mehta** — Pune (Zepto)
+6. **Karan Shah** — Ahmedabad (Uber)
+7. **Nikhil Joshi** — Bengaluru (Uber, Zomato, Swiggy, Blinkit)
+8. **Arjun Yadav** — Kolkata (Ola)
+9. **Manish Gupta** — Jaipur (Zomato)
+10. **Sahil Desai** — Surat (Uber, Urban Company, Swiggy)
 
 ### 2. Institutional Access
-Click **"Lender / Institutional Access →"** on the `/login` screen:
-
-| Role | Email Address | Password | Quick Fill Action |
-| :--- | :--- | :--- | :--- |
-| **Institutional Lender** | `priya.lender@example.com` | `Password123!` | Click **"Use Demo Lender"** |
-| **System Administrator** | `admin@credbridge.internal` | `AdminPassword123!` | Click **"Use Demo Admin"** |
+Click **"Lender / Institutional Access →"** on the `/login` screen and use **"Use Demo Lender"** or **"Use Demo Admin"** (powered by the development-only `/api/v1/auth/demo-login` endpoint; configure custom dev passwords via `DEMO_USER_PASSWORD` / `DEMO_ADMIN_PASSWORD` env vars if needed).
 
 ---
 

@@ -30,7 +30,7 @@ export const WorkerOnboardingPage: React.FC = () => {
   const [digiLockerSession, setDigiLockerSession] = useState<string | null>(null);
   const [digiLockerVerified, setDigiLockerVerified] = useState<boolean>(false);
   const [verifiedName, setVerifiedName] = useState<string>('Ravi Kumar Sharma');
-  const [maskedAadhaar, setMaskedAadhaar] = useState<string>('XXXXXXXX4821');
+  const [maskedAadhaar, setMaskedAadhaar] = useState<string>('Not provided');
 
   // Step 5: Bank Accounts State
   const [accounts, setAccounts] = useState<BankAccountItem[]>([]);
@@ -491,7 +491,7 @@ export const WorkerOnboardingPage: React.FC = () => {
                 </div>
                 <div>
                   <h2 className="text-lg font-bold text-white">Review Permission Artifact</h2>
-                  <p className="text-xs text-slate-400">Authorized Financial Data Request via Account Aggregator Framework</p>
+                  <p className="text-xs text-slate-400">Simulated Financial Data Request (Account Aggregator Sandbox)</p>
                 </div>
               </div>
 
@@ -514,7 +514,7 @@ export const WorkerOnboardingPage: React.FC = () => {
                 </div>
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-400">Consent Framework</span>
-                  <span className="font-semibold text-slate-300">Sahamati AA Standard v1.0</span>
+                  <span className="font-semibold text-slate-300">Simulated AA Sandbox v1.0</span>
                 </div>
               </div>
 

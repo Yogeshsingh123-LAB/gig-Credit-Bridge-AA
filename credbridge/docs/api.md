@@ -69,7 +69,7 @@ Returns the 10 pre-seeded synthetic gig worker identities.
 ```json
 {
   "email": "priya.lender@example.com",
-  "password": "Password123!"
+  "password": "<your-password>"
 }
 ```
 - **Response**: `200 OK`

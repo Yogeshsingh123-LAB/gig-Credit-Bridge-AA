@@ -3,8 +3,8 @@ from sqlalchemy.orm import sessionmaker
 from app.core.config import settings
 from app.core.logging import logger
 
-# Create SQLAlchemy engine
-# Supports local PostgreSQL, Supabase, Neon, or SQLite fallback for tests
+# Create SQLAlchemy engine.
+# Fails fast if the configured DATABASE_URL is unreachable unless ALLOW_SQLITE_FALLBACK=true in development.
 db_url = settings.DATABASE_URL
 engine_kwargs = {}
 
@@ -17,10 +17,16 @@ try:
     with engine.connect() as conn:
         pass
 except Exception as e:
-    logger.info(f"Configured DATABASE_URL offline, falling back to local SQLite: {e}")
-    db_url = "sqlite:///./credbridge_dev.db"
-    engine_kwargs = {"connect_args": {"check_same_thread": False}}
-    engine = create_engine(db_url, **engine_kwargs)
+    if settings.ALLOW_SQLITE_FALLBACK and settings.APP_ENV == "development":
+        logger.warning(f"Configured DATABASE_URL unreachable ({e}); falling back to SQLite because ALLOW_SQLITE_FALLBACK=true.")
+        db_url = "sqlite:///./credbridge_dev.db"
+        engine_kwargs = {"connect_args": {"check_same_thread": False}}
+        engine = create_engine(db_url, **engine_kwargs)
+    else:
+        raise RuntimeError(
+            f"Failed to connect to configured DATABASE_URL: {e}. "
+            "Verify database connectivity or set ALLOW_SQLITE_FALLBACK=true in development."
+        ) from e
 
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

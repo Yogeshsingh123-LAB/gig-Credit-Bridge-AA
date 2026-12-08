@@ -166,14 +166,14 @@ export const LenderDashboardPage: React.FC = () => {
                 Financial Data Status & Ingestion Health
               </h3>
               <p className="text-xs text-[#71717A] font-medium">
-                Account Aggregator gateway telemetry and data freshness
+                Account Aggregator gateway telemetry (Simulated Demo Sandbox)
               </p>
             </div>
           </div>
 
-          <span className="self-start sm:self-auto px-3 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] text-xs font-extrabold flex items-center space-x-1.5 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-[#15803D] animate-pulse"></span>
-            <span>AA Gateway Healthy</span>
+          <span className="self-start sm:self-auto px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold flex items-center space-x-1.5 shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-amber-600"></span>
+            <span>AA Gateway Simulated</span>
           </span>
         </div>
 

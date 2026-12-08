@@ -27,7 +27,7 @@ export const HowItWorksPage: React.FC = () => {
           </h1>
 
           <p className="text-sm sm:text-base text-[#94A3B8] max-w-xl mx-auto leading-relaxed font-normal">
-            No paperwork. No physical branch visits. 100% consent-driven data aggregation powered by RBI-regulated Account Aggregators.
+            No paperwork. No physical branch visits. 100% consent-driven data aggregation designed for Account Aggregators (Simulated Demo Sandbox).
           </p>
 
           <div className="pt-2 flex justify-center">
@@ -74,7 +74,7 @@ export const HowItWorksPage: React.FC = () => {
               <span className="text-xs font-bold text-[#FF6600] uppercase tracking-wider">STEP 2 — ACCOUNT AGGREGATOR</span>
               <h3 className="text-xl font-extrabold text-slate-900">Link Your Payout Bank Accounts</h3>
               <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
-                Grant one-time consent through an RBI-regulated Account Aggregator (AA) network to link the bank accounts where you receive Swiggy, Zomato, or Uber payouts.
+                Grant one-time consent in the Account Aggregator (AA) sandbox flow to link the bank accounts where you receive Swiggy, Zomato, or Uber payouts.
               </p>
             </div>
           </div>

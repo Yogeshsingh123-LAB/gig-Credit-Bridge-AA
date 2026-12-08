@@ -23,13 +23,13 @@ const FAQ_ITEMS: FaqItem[] = [
     id: '2',
     category: 'security',
     question: 'Is CredBridge safe? Does it store my bank passwords or PINs?',
-    answer: 'CredBridge is 100% safe and consent-driven. We use RBI-regulated Account Aggregator protocols. We NEVER ask for, store, or see your net banking passwords, UPI PINs, or debit card credentials.'
+    answer: 'CredBridge is consent-driven by design (currently running in Simulated Demo Mode). We are built around Account Aggregator protocols and NEVER ask for, store, or see your net banking passwords, UPI PINs, or debit card credentials.'
   },
   {
     id: '3',
     category: 'aa',
     question: 'How does DigiLocker & Account Aggregator consent work?',
-    answer: 'DigiLocker verifies your official identity (Aadhaar / PAN) instantly without manual upload. The Account Aggregator network securely fetches encrypted bank statement statements directly from your bank with your explicit, revocable consent.'
+    answer: 'In this demo environment, DigiLocker and Account Aggregator flows run in Simulated Sandbox Mode to model explicit, revocable consent and statement aggregation without requiring live credentials.'
   },
   {
     id: '4',

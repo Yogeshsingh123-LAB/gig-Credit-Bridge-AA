@@ -1,6 +1,4 @@
 import os
-os.environ["DATABASE_URL"] = "sqlite:///./credbridge_dev.db"
-
 import pytest
 from datetime import datetime, date, timedelta, timezone
 from fastapi.testclient import TestClient
@@ -14,7 +12,7 @@ from app.models.lender_organization import LenderOrganization
 from app.models.lender_profile import LenderProfile
 from app.models.worker_profile import WorkerProfile
 from app.models.report_verification import ReportVerification
-from app.services.admin_service import seed_demo_accounts
+from app.services.admin_service import seed_demo_accounts, get_demo_passwords
 from app.services.crypto_service import (
     canonicalize_report_data,
     compute_canonical_hash,
@@ -39,7 +37,7 @@ except ImportError:
 
 
 
-def get_auth_token(email: str, password: str = "Password123!") -> str:
+def get_auth_token(email: str, password: str) -> str:
     res = client.post("/api/v1/auth/login", json={"email": email, "password": password})
     assert res.status_code == 200, f"Login failed for {email}: {res.text}"
     return res.json()["access_token"]
@@ -47,25 +45,29 @@ def get_auth_token(email: str, password: str = "Password123!") -> str:
 
 @pytest.fixture
 def admin_headers():
-    token = get_auth_token("admin@demo.credbridge.local", "Admin@123456")
+    demo_admin_pwd, _ = get_demo_passwords()
+    token = get_auth_token("admin@demo.credbridge.local", demo_admin_pwd)
     return {"Authorization": f"Bearer {token}"}
 
 
 @pytest.fixture
 def lender_finance_admin_headers():
-    token = get_auth_token("lender-admin@demo-finance.local", "Password123!")
+    _, demo_user_pwd = get_demo_passwords()
+    token = get_auth_token("lender-admin@demo-finance.local", demo_user_pwd)
     return {"Authorization": f"Bearer {token}"}
 
 
 @pytest.fixture
 def lender_finance_officer_headers():
-    token = get_auth_token("officer@demo-finance.local", "Password123!")
+    _, demo_user_pwd = get_demo_passwords()
+    token = get_auth_token("officer@demo-finance.local", demo_user_pwd)
     return {"Authorization": f"Bearer {token}"}
 
 
 @pytest.fixture
 def lender_capital_admin_headers():
-    token = get_auth_token("lender-admin@demo-capital.local", "Password123!")
+    _, demo_user_pwd = get_demo_passwords()
+    token = get_auth_token("lender-admin@demo-capital.local", demo_user_pwd)
     return {"Authorization": f"Bearer {token}"}
 
 
@@ -128,27 +130,27 @@ def seeded_report():
         end_d = date(2026, 8, 31)
 
         monthly = [
-            {"month": "Sep 2025", "verified_gig_income": 30000.0, "platform_count": 2, "primary_platform": "QuickRide"},
-            {"month": "Oct 2025", "verified_gig_income": 31000.0, "platform_count": 2, "primary_platform": "QuickRide"},
-            {"month": "Nov 2025", "verified_gig_income": 29500.0, "platform_count": 2, "primary_platform": "QuickRide"},
-            {"month": "Dec 2025", "verified_gig_income": 32500.0, "platform_count": 2, "primary_platform": "FoodDash"},
-            {"month": "Jan 2026", "verified_gig_income": 30000.0, "platform_count": 2, "primary_platform": "QuickRide"},
-            {"month": "Feb 2026", "verified_gig_income": 28000.0, "platform_count": 2, "primary_platform": "QuickRide"},
-            {"month": "Mar 2026", "verified_gig_income": 31000.0, "platform_count": 2, "primary_platform": "QuickRide"},
-            {"month": "Apr 2026", "verified_gig_income": 33000.0, "platform_count": 2, "primary_platform": "FoodDash"},
-            {"month": "May 2026", "verified_gig_income": 30500.0, "platform_count": 2, "primary_platform": "QuickRide"},
-            {"month": "Jun 2026", "verified_gig_income": 31500.0, "platform_count": 2, "primary_platform": "QuickRide"},
-            {"month": "Jul 2026", "verified_gig_income": 32000.0, "platform_count": 2, "primary_platform": "FoodDash"},
-            {"month": "Aug 2026", "verified_gig_income": 31000.0, "platform_count": 2, "primary_platform": "QuickRide"},
+            {"month": "Sep 2025", "verified_gig_income": 30000.0, "platform_count": 2, "primary_platform": "Uber"},
+            {"month": "Oct 2025", "verified_gig_income": 31000.0, "platform_count": 2, "primary_platform": "Uber"},
+            {"month": "Nov 2025", "verified_gig_income": 29500.0, "platform_count": 2, "primary_platform": "Uber"},
+            {"month": "Dec 2025", "verified_gig_income": 32500.0, "platform_count": 2, "primary_platform": "Zomato"},
+            {"month": "Jan 2026", "verified_gig_income": 30000.0, "platform_count": 2, "primary_platform": "Uber"},
+            {"month": "Feb 2026", "verified_gig_income": 28000.0, "platform_count": 2, "primary_platform": "Uber"},
+            {"month": "Mar 2026", "verified_gig_income": 31000.0, "platform_count": 2, "primary_platform": "Uber"},
+            {"month": "Apr 2026", "verified_gig_income": 33000.0, "platform_count": 2, "primary_platform": "Zomato"},
+            {"month": "May 2026", "verified_gig_income": 30500.0, "platform_count": 2, "primary_platform": "Uber"},
+            {"month": "Jun 2026", "verified_gig_income": 31500.0, "platform_count": 2, "primary_platform": "Uber"},
+            {"month": "Jul 2026", "verified_gig_income": 32000.0, "platform_count": 2, "primary_platform": "Zomato"},
+            {"month": "Aug 2026", "verified_gig_income": 31000.0, "platform_count": 2, "primary_platform": "Uber"},
         ]
         total_income = sum(m["verified_gig_income"] for m in monthly)
         avg_income = total_income / 12.0
 
-        quickride_income = 215000.0
-        fooddash_income = total_income - quickride_income  # ensures exact match: 155000.0
+        uber_income = 215000.0
+        zomato_income = total_income - uber_income  # ensures exact match: 155000.0
         platforms = [
-            {"platform_name": "QuickRide", "verified_gig_income": quickride_income, "percentage_of_total": round((quickride_income / total_income) * 100, 1), "active_months": 12},
-            {"platform_name": "FoodDash", "verified_gig_income": fooddash_income, "percentage_of_total": round((fooddash_income / total_income) * 100, 1), "active_months": 12}
+            {"platform_name": "Uber", "verified_gig_income": uber_income, "percentage_of_total": round((uber_income / total_income) * 100, 1), "active_months": 12},
+            {"platform_name": "Zomato", "verified_gig_income": zomato_income, "percentage_of_total": round((zomato_income / total_income) * 100, 1), "active_months": 12}
         ]
 
         # Calculate canonical hash and Ed25519 signature
@@ -193,7 +195,7 @@ def seeded_report():
             status="ACTIVE",
             report_status="ACTIVE",
             accounts_analyzed=["HDFC Bank •••• 4521"],
-            platforms_selected=["QuickRide", "FoodDash"],
+            platforms_selected=["Uber", "Zomato"],
             is_demo=True
         )
         db.add(report)

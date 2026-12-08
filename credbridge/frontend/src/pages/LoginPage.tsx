@@ -20,16 +20,16 @@ interface DemoUserItem {
 }
 
 const FALLBACK_DEMO_USERS: DemoUserItem[] = [
-  { index: 1, name: "Aarav Sharma", masked_aadhaar: "XXXXXXXX1001", phone: "+91 98765 01001", city: "Bengaluru", occupation: "Delivery & Logistics Specialist", pattern: "stable", platforms: ["QuickRide", "FoodDash", "UrbanMove"] },
-  { index: 2, name: "Rohan Patel", masked_aadhaar: "XXXXXXXX1002", phone: "+91 98765 01002", city: "Mumbai", occupation: "Rideshare Captain", pattern: "high_fluctuating", platforms: ["UrbanMove", "QuickRide"] },
-  { index: 3, name: "Vikram Kumar", masked_aadhaar: "XXXXXXXX1003", phone: "+91 98765 01003", city: "Delhi NCR", occupation: "Express Courier Partner", pattern: "low_consistent", platforms: ["ParcelGo"] },
-  { index: 4, name: "Rahul Verma", masked_aadhaar: "XXXXXXXX1004", phone: "+91 98765 01004", city: "Hyderabad", occupation: "On-Demand Tasks Specialist", pattern: "upward_trend", platforms: ["TaskKart", "FoodDash"] },
-  { index: 5, name: "Aditya Mehta", masked_aadhaar: "XXXXXXXX1005", phone: "+91 98765 01005", city: "Pune", occupation: "City Logistics Associate", pattern: "downward_trend", platforms: ["Local Delivery Services"] },
-  { index: 6, name: "Karan Shah", masked_aadhaar: "XXXXXXXX1006", phone: "+91 98765 01006", city: "Ahmedabad", occupation: "Rideshare Captain", pattern: "volatile", platforms: ["QuickRide"] },
-  { index: 7, name: "Nikhil Joshi", masked_aadhaar: "XXXXXXXX1007", phone: "+91 98765 01007", city: "Bengaluru", occupation: "Multi-Platform Delivery Executive", pattern: "multiple_sources", platforms: ["QuickRide", "FoodDash", "ParcelGo", "TaskKart"] },
-  { index: 8, name: "Arjun Yadav", masked_aadhaar: "XXXXXXXX1008", phone: "+91 98765 01008", city: "Kolkata", occupation: "Transit Driver", pattern: "dominant_source", platforms: ["UrbanMove"] },
-  { index: 9, name: "Manish Gupta", masked_aadhaar: "XXXXXXXX1009", phone: "+91 98765 01009", city: "Jaipur", occupation: "Food Delivery Specialist", pattern: "seasonal", platforms: ["FoodDash"] },
-  { index: 10, name: "Sahil Desai", masked_aadhaar: "XXXXXXXX1010", phone: "+91 98765 01010", city: "Surat", occupation: "General Gig Partner", pattern: "mixed", platforms: ["QuickRide", "UrbanMove"] }
+  { index: 1, name: "Aarav Sharma", masked_aadhaar: "XXXXXXXX1001", phone: "+91 98765 01001", city: "Bengaluru", occupation: "Delivery & Logistics Specialist", pattern: "stable", platforms: ["Uber", "Zomato", "Swiggy"] },
+  { index: 2, name: "Rohan Patel", masked_aadhaar: "XXXXXXXX1002", phone: "+91 98765 01002", city: "Mumbai", occupation: "Rideshare Captain", pattern: "high_fluctuating", platforms: ["Ola", "Uber"] },
+  { index: 3, name: "Vikram Kumar", masked_aadhaar: "XXXXXXXX1003", phone: "+91 98765 01003", city: "Delhi NCR", occupation: "Express Courier Partner", pattern: "low_consistent", platforms: ["Amazon"] },
+  { index: 4, name: "Rahul Verma", masked_aadhaar: "XXXXXXXX1004", phone: "+91 98765 01004", city: "Hyderabad", occupation: "On-Demand Tasks Specialist", pattern: "upward_trend", platforms: ["Swiggy", "Zomato"] },
+  { index: 5, name: "Aditya Mehta", masked_aadhaar: "XXXXXXXX1005", phone: "+91 98765 01005", city: "Pune", occupation: "City Logistics Associate", pattern: "downward_trend", platforms: ["Zepto"] },
+  { index: 6, name: "Karan Shah", masked_aadhaar: "XXXXXXXX1006", phone: "+91 98765 01006", city: "Ahmedabad", occupation: "Rideshare Captain", pattern: "volatile", platforms: ["Uber"] },
+  { index: 7, name: "Nikhil Joshi", masked_aadhaar: "XXXXXXXX1007", phone: "+91 98765 01007", city: "Bengaluru", occupation: "Multi-Platform Delivery Executive", pattern: "multiple_sources", platforms: ["Uber", "Zomato", "Swiggy", "Blinkit"] },
+  { index: 8, name: "Arjun Yadav", masked_aadhaar: "XXXXXXXX1008", phone: "+91 98765 01008", city: "Kolkata", occupation: "Transit Driver", pattern: "dominant_source", platforms: ["Ola"] },
+  { index: 9, name: "Manish Gupta", masked_aadhaar: "XXXXXXXX1009", phone: "+91 98765 01009", city: "Jaipur", occupation: "Food Delivery Specialist", pattern: "seasonal", platforms: ["Zomato"] },
+  { index: 10, name: "Sahil Desai", masked_aadhaar: "XXXXXXXX1010", phone: "+91 98765 01010", city: "Surat", occupation: "General Gig Partner", pattern: "mixed", platforms: ["Uber", "Urban Company"] }
 ];
 
 export const LoginPage: React.FC = () => {
@@ -38,10 +38,10 @@ export const LoginPage: React.FC = () => {
   const [demoUsers, setDemoUsers] = useState<DemoUserItem[]>(FALLBACK_DEMO_USERS);
   const [selectedUserIndex, setSelectedUserIndex] = useState<number>(1);
   const [showStaffLogin, setShowStaffLogin] = useState(false);
-  const [staffEmail, setStaffEmail] = useState('priya.lender@example.com');
-  const [staffPassword, setStaffPassword] = useState('Password123!');
+  const [staffEmail, setStaffEmail] = useState('');
+  const [staffPassword, setStaffPassword] = useState('');
 
-  const { loginWithDigiLocker, login } = useAuth();
+  const { loginWithDigiLocker, login, demoLogin } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -157,7 +157,7 @@ export const LoginPage: React.FC = () => {
               <div className="space-y-1">
                 <h4 className="text-sm font-extrabold text-[#18181B]">RBI-regulated</h4>
                 <p className="text-xs text-[#71717A] font-medium leading-relaxed">
-                  Built on India's Account Aggregator framework.
+                  Designed for India's Account Aggregator framework (Simulated Demo Mode).
                 </p>
               </div>
             </div>
@@ -367,14 +367,13 @@ export const LoginPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={async () => {
-                        setStaffEmail('priya.lender@example.com');
-                        setStaffPassword('Password123!');
+                        setError(null);
                         setIsLoading(true);
                         try {
-                          await login('priya.lender@example.com', 'Password123!');
+                          await demoLogin('LENDER');
                           navigate('/lender/dashboard');
-                        } catch {
-                          navigate('/lender/dashboard');
+                        } catch (err: any) {
+                          setError(err.response?.data?.detail || 'Demo lender login unavailable.');
                         } finally {
                           setIsLoading(false);
                         }
@@ -386,14 +385,13 @@ export const LoginPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={async () => {
-                        setStaffEmail('admin@credbridge.com');
-                        setStaffPassword('Admin@123456');
+                        setError(null);
                         setIsLoading(true);
                         try {
-                          await login('admin@credbridge.com', 'Admin@123456');
+                          await demoLogin('ADMIN');
                           navigate('/admin/dashboard');
-                        } catch {
-                          navigate('/admin/dashboard');
+                        } catch (err: any) {
+                          setError(err.response?.data?.detail || 'Demo admin login unavailable.');
                         } finally {
                           setIsLoading(false);
                         }

@@ -118,9 +118,11 @@ def test_full_credbridge_workflow():
     assert blocked_res.status_code == 403
 
     # 16. Admin Login & Dashboard access
+    from app.services.admin_service import get_demo_passwords
+    demo_admin_pwd, _ = get_demo_passwords()
     admin_login = client.post("/api/v1/auth/login", json={
         "email": "admin@credbridge.com",
-        "password": "Admin@123456"
+        "password": demo_admin_pwd
     })
     assert admin_login.status_code == 200
     a_headers = {"Authorization": f"Bearer {admin_login.json()['access_token']}"}

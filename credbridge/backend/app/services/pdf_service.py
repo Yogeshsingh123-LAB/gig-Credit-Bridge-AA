@@ -15,6 +15,7 @@ from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
+from app.core.config import settings
 from app.services.report_validator import FinalReportSnapshot, format_inr, format_ist_datetime
 
 FONT_NAME = "Helvetica"
@@ -47,6 +48,7 @@ class NumberedCanvas(canvas.Canvas):
         super().__init__(*args, **kwargs)
         self._saved_page_states = []
         self.report_id = "CBR-2026"
+        self.is_demo = False
 
     def showPage(self):
         self._saved_page_states.append(dict(self.__dict__))
@@ -56,9 +58,20 @@ class NumberedCanvas(canvas.Canvas):
         num_pages = len(self._saved_page_states)
         for state in self._saved_page_states:
             self.__dict__.update(state)
+            if self.is_demo:
+                self.draw_demo_watermark()
             self.draw_page_footer(num_pages)
             super().showPage()
         super().save()
+
+    def draw_demo_watermark(self):
+        self.saveState()
+        self.setFont("Helvetica-Bold", 34)
+        self.setFillColor(colors.Color(0.85, 0.45, 0.05, alpha=0.12))
+        self.translate(letter[0] / 2.0, letter[1] / 2.0)
+        self.rotate(35)
+        self.drawCentredString(0, 0, "SYNTHETIC / DEMO DATA")
+        self.restoreState()
 
     def draw_page_footer(self, page_count: int):
         self.saveState()
@@ -119,8 +132,8 @@ def _ensure_snapshot(data: Union[FinalReportSnapshot, Dict[str, Any]]) -> FinalR
         report_id=rep_id,
         worker_id=str(data.get("worker_id", "")),
         worker_name=data.get("worker_name") or "Authorized Worker",
-        masked_aadhaar=data.get("masked_aadhaar") or "XXXXXXXX4821",
-        accounts_analyzed=data.get("accounts_analyzed") or ["HDFC Bank •••• 4521"],
+        masked_aadhaar=data.get("masked_aadhaar") or "Not provided",
+        accounts_analyzed=data.get("accounts_analyzed") or ["Authorized Bank Account"],
         analysis_start_date=str(data.get("analysis_start_date") or data.get("start_date") or "2025-09-01"),
         analysis_end_date=str(data.get("analysis_end_date") or data.get("end_date") or "2026-08-31"),
         issued_at=issued,
@@ -138,7 +151,8 @@ def _ensure_snapshot(data: Union[FinalReportSnapshot, Dict[str, Any]]) -> FinalR
         signature=str(data.get("signature", "Valid Digital Signature")),
         signature_algorithm=str(data.get("signature_algorithm", "Ed25519")),
         key_version=str(data.get("key_version", "v1")),
-        status=str(data.get("status") or data.get("report_status") or "ACTIVE")
+        status=str(data.get("status") or data.get("report_status") or "ACTIVE"),
+        is_demo=bool(data.get("is_demo", False))
     )
 
 
@@ -252,12 +266,36 @@ def generate_report_pdf(report_data: Union[FinalReportSnapshot, Dict[str, Any]])
     story.append(header_table)
     story.append(HRFlowable(width="100%", thickness=1.5, color=accent_emerald, spaceBefore=4, spaceAfter=8))
 
+    if snapshot.is_demo:
+        demo_banner = Table(
+            [[Paragraph(
+                "<b>SYNTHETIC / DEMO DATA:</b> Generated using simulated Account Aggregator sandbox data for demonstration only.",
+                ParagraphStyle('DemoBanner', parent=body_style, textColor=colors.HexColor("#92400e"), fontSize=8)
+            )]],
+            colWidths=[540]
+        )
+        demo_banner.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor("#fef3c7")),
+            ('BOX', (0, 0), (-1, -1), 0.75, colors.HexColor("#f59e0b")),
+            ('TOPPADDING', (0, 0), (-1, -1), 4),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+            ('LEFTPADDING', (0, 0), (-1, -1), 6),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+        ]))
+        story.append(demo_banner)
+        story.append(Spacer(1, 6))
+
     # 2. Worker & Account Verification Metadata
     accounts_str = ", ".join(snapshot.accounts_analyzed) if snapshot.accounts_analyzed else "Authorized Bank Accounts"
+    identity_display = (
+        f"DigiLocker ({snapshot.masked_aadhaar})"
+        if snapshot.masked_aadhaar and snapshot.masked_aadhaar != "Not provided"
+        else "Not provided"
+    )
     worker_meta = [
         [
             Paragraph("<b>Worker Name:</b>", label_style), Paragraph(snapshot.worker_name, val_style),
-            Paragraph("<b>Identity Verification:</b>", label_style), Paragraph(f"DigiLocker ({snapshot.masked_aadhaar})", val_style)
+            Paragraph("<b>Identity Verification:</b>", label_style), Paragraph(identity_display, val_style)
         ],
         [
             Paragraph("<b>Accounts Analyzed:</b>", label_style), Paragraph(accounts_str, val_style),
@@ -418,8 +456,8 @@ def generate_report_pdf(report_data: Union[FinalReportSnapshot, Dict[str, Any]])
     # 7. Section 33: REPORT AUTHENTICITY Section with QR Code
     story.append(Paragraph("REPORT AUTHENTICITY", h2_style))
     
-    # Generate QR code pointing ONLY to public verification portal URL (no raw financial data)
-    verify_url = f"https://credbridge.internal/verify/report/{snapshot.report_id}"
+    # Generate QR code pointing ONLY to configurable public verification portal URL (no raw financial data)
+    verify_url = f"{settings.VERIFY_BASE_URL.rstrip('/')}/verify/report/{snapshot.report_id}"
     qr = qrcode.QRCode(
         version=1,
         error_correction=qrcode.constants.ERROR_CORRECT_M,
@@ -461,6 +499,7 @@ def generate_report_pdf(report_data: Union[FinalReportSnapshot, Dict[str, Any]])
     def make_canvas(*args, **kwargs):
         c = NumberedCanvas(*args, **kwargs)
         c.report_id = snapshot.report_id
+        c.is_demo = snapshot.is_demo
         return c
 
     doc.build(story, canvasmaker=make_canvas)

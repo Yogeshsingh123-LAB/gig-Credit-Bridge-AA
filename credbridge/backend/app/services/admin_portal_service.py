@@ -16,7 +16,7 @@ from app.models.report_verification import ReportVerification
 from app.models.audit_log import AuditLog
 from app.services.audit_service import log_audit_action
 from app.services.report_validator import format_ist_datetime, format_inr
-from app.services.crypto_service import get_ed25519_public_key_hex, HAS_CRYPTOGRAPHY
+from app.services.crypto_service import get_ed25519_public_key_hex
 from app.core.security import hash_password
 
 
@@ -89,7 +89,7 @@ def get_admin_dashboard_metrics(db: Session) -> Dict[str, Any]:
         "system_health": {
             "status": "OPERATIONAL",
             "database": "CONNECTED",
-            "cryptography_engine": "ACTIVE (Ed25519)" if HAS_CRYPTOGRAPHY else "HMAC FALLBACK",
+            "cryptography_engine": "ACTIVE (Ed25519)",
             "canonical_hashing": "SHA-256 (Deterministic)"
         }
     }
@@ -946,7 +946,7 @@ def get_system_health(db: Session) -> Dict[str, Any]:
 
     # 2. Cryptographic engine check
     pub_key = get_ed25519_public_key_hex()
-    crypto_status = "ED25519_HARDWARE_READY" if HAS_CRYPTOGRAPHY else "HMAC_FALLBACK"
+    crypto_status = "ED25519_READY"
 
     return {
         "overall_status": "HEALTHY" if db_status == "CONNECTED" else "DEGRADED",
@@ -957,13 +957,13 @@ def get_system_health(db: Session) -> Dict[str, Any]:
         },
         "cryptography": {
             "status": crypto_status,
-            "algorithm": "Ed25519" if HAS_CRYPTOGRAPHY else "HMAC-SHA256",
-            "public_key_preview": pub_key[:16] + "..." if pub_key != "UNAVAILABLE" else "UNAVAILABLE",
+            "algorithm": "Ed25519",
+            "public_key_preview": pub_key[:16] + "..." if pub_key else "UNAVAILABLE",
             "key_version": "v1"
         },
         "services": {
             "report_generator": "ONLINE",
-            "account_aggregator_gateway": "ONLINE (Simulated FIPs)",
+            "account_aggregator_gateway": "SIMULATED",
             "audit_logger": "ACTIVE (Append-Only)"
         }
     }

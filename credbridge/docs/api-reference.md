@@ -52,7 +52,7 @@ For input validation errors (HTTP 422), authentication failures (HTTP 401), or f
   ```json
   {
     "email": "priya.lender@example.com",
-    "password": "Password123!"
+    "password": "<your-password>"
   }
   ```
 - **Success Response** (`200 OK`):

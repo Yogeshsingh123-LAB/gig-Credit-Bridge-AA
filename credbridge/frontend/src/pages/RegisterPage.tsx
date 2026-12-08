@@ -135,7 +135,7 @@ export const RegisterPage: React.FC = () => {
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 8 characters (e.g. Password123!)"
+              placeholder="At least 8 characters"
               className="w-full px-4 py-2.5 rounded-lg bg-slate-950 border border-slate-800 focus:border-emerald-500 text-white text-sm outline-none transition-colors"
             />
           </div>

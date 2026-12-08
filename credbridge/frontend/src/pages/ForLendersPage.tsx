@@ -29,7 +29,7 @@ export const ForLendersPage: React.FC = () => {
             </h1>
 
             <p className="text-sm sm:text-base text-[#94A3B8] leading-relaxed max-w-xl">
-              Replace unreliable PDF bank statement uploads with RBI Account Aggregator verified earnings streams, multi-platform income stability scores, and automated fraud prevention APIs.
+              Replace unreliable PDF bank statement uploads with Account Aggregator-ready earnings streams (simulated in demo mode), multi-platform income stability scores, and automated fraud prevention APIs.
             </p>
 
             <div className="pt-2 flex flex-wrap gap-4">
@@ -56,7 +56,7 @@ export const ForLendersPage: React.FC = () => {
                     <span>CredBridge Verification</span>
                     <span className="text-emerald-400 font-extrabold">Instant (&lt; 2s)</span>
                   </div>
-                  <p className="text-[#94A3B8] text-[11px]">RBI-AA direct bank payload, 100% tamper-proof SHA-256 digital signature.</p>
+                  <p className="text-[#94A3B8] text-[11px]">AA-structured financial payload (Simulated Demo Sandbox), tamper-evident Ed25519 digital signature.</p>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-[#0F172A]/50 border border-slate-700/50 space-y-1 opacity-70">

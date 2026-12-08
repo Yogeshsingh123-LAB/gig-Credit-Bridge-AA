@@ -10,17 +10,20 @@ import {
 
 const getApiBaseUrl = () => {
   let envUrl = (import.meta.env.VITE_API_URL || '').trim();
-  if (envUrl) {
-    envUrl = envUrl.replace(/["';]/g, '').trim();
-    if (!envUrl.startsWith('http://') && !envUrl.startsWith('https://')) {
-      envUrl = `http://${envUrl}`;
+  if (!envUrl) {
+    if (import.meta.env.PROD) {
+      throw new Error('VITE_API_URL environment variable is required in production builds.');
     }
-    return envUrl.replace(':8000', ':8001');
+    return 'http://localhost:8001';
   }
-  if (typeof window !== 'undefined' && window.location && window.location.hostname) {
-    return `http://${window.location.hostname}:8001`;
+  envUrl = envUrl.replace(/["';]/g, '').trim();
+  if (!envUrl.startsWith('http://') && !envUrl.startsWith('https://')) {
+    envUrl = import.meta.env.PROD ? `https://${envUrl}` : `http://${envUrl}`;
   }
-  return 'http://localhost:8001';
+  if (import.meta.env.PROD && envUrl.startsWith('http://') && !envUrl.includes('localhost') && !envUrl.includes('127.0.0.1')) {
+    envUrl = envUrl.replace(/^http:\/\//i, 'https://');
+  }
+  return envUrl;
 };
 const API_BASE_URL = getApiBaseUrl();
 
@@ -45,6 +48,10 @@ export const apiService = {
   // Auth
   login: async (email: string, password: string) => {
     const res = await apiClient.post('/api/v1/auth/login', { email, password });
+    return res.data;
+  },
+  demoLogin: async (role: 'LENDER' | 'ADMIN') => {
+    const res = await apiClient.post('/api/v1/auth/demo-login', { role });
     return res.data;
   },
   loginWithDigiLocker: async (data?: {

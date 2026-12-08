@@ -194,15 +194,16 @@ class MockAAProvider(BaseAAProvider):
         transactions: List[Dict[str, Any]] = []
         rng = random.Random(42)
 
-        # Fictional & standard gig sources
+        # Real Indian gig economy platforms for synthetic demo data
         gig_sources = [
-            {"name": "QuickRide", "desc": "UPI/CR/QUICKRIDE TECHNOLOGIES/WEEKLY DRIVER PAYOUT", "min_amt": 3200, "max_amt": 6800},
-            {"name": "FoodDash", "desc": "UPI/CR/FOODDASH MEDIA PVT LTD/WEEKLY SETTLEMENT", "min_amt": 2800, "max_amt": 5400},
-            {"name": "UrbanMove", "desc": "NEFT CR-URBANMOVE CABS-DISBURSEMENT", "min_amt": 4100, "max_amt": 7500},
-            {"name": "ParcelGo", "desc": "IMPS CR-PARCELGO LOGISTICS-PAYOUT", "min_amt": 2100, "max_amt": 4200},
-            {"name": "TaskKart", "desc": "UPI/CR/TASKKART SERVICES/PARTNER INCENTIVE", "min_amt": 1900, "max_amt": 3800},
             {"name": "Uber", "desc": "UPI/CR/UBER INDIA SYSTEMS/WEEKLY DRIVER PAYOUT", "min_amt": 3500, "max_amt": 7200},
-            {"name": "Zomato", "desc": "UPI/CR/ZOMATO LIMITED/PARTNER EARNINGS", "min_amt": 3000, "max_amt": 6500}
+            {"name": "Zomato", "desc": "UPI/CR/ZOMATO LIMITED/PARTNER EARNINGS", "min_amt": 3000, "max_amt": 6500},
+            {"name": "Swiggy", "desc": "UPI/CR/BUNDL TECHNOLOGIES SWIGGY/WEEKLY PAYOUT", "min_amt": 2800, "max_amt": 5600},
+            {"name": "Ola", "desc": "NEFT CR-ANI TECHNOLOGIES OLA-DISBURSEMENT", "min_amt": 3400, "max_amt": 6900},
+            {"name": "Blinkit", "desc": "IMPS CR-BLINK COMMERCE BLINKIT-PAYOUT", "min_amt": 2400, "max_amt": 4800},
+            {"name": "Zepto", "desc": "UPI/CR/KIRANAKART ZEPTO/PARTNER INCENTIVE", "min_amt": 2200, "max_amt": 4500},
+            {"name": "Urban Company", "desc": "NEFT CR-URBAN COMPANY-SERVICE PAYOUT", "min_amt": 4100, "max_amt": 7800},
+            {"name": "Amazon", "desc": "IMPS CR-AMAZON FLEX LOGISTICS-PAYOUT", "min_amt": 2600, "max_amt": 5100},
         ]
 
         non_gig_sources = [
@@ -210,7 +211,7 @@ class MockAAProvider(BaseAAProvider):
             {"desc": "NEFT CR/EARLYSALARY LENDING/PERSONAL LOAN", "type": "CREDIT", "min": 25000, "max": 50000},
             {"desc": "BY CASH DEPOSIT AT BRANCH", "type": "CREDIT", "min": 5000, "max": 10000},
             {"desc": "INTERNAL TRANSFER: HDFC -> SBI", "type": "CREDIT", "min": 4000, "max": 8000},
-            {"desc": "UPI/CR/FOODDASH REFUND", "type": "CREDIT", "min": 450, "max": 900},
+            {"desc": "UPI/CR/ZOMATO REFUND", "type": "CREDIT", "min": 450, "max": 900},
             {"desc": "POS DEBIT/HPCL PETROL PUMP", "type": "DEBIT", "min": 400, "max": 950},
             {"desc": "UPI/DR/SWIGGY INSTAMART GROCERIES", "type": "DEBIT", "min": 350, "max": 1200},
             {"desc": "ATM WDL/SBI ATM CASH", "type": "DEBIT", "min": 1000, "max": 4000}

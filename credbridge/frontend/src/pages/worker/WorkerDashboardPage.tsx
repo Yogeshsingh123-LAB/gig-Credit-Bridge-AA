@@ -82,11 +82,11 @@ export const WorkerDashboardPage: React.FC = () => {
     { month: 'Aug 2026', income: 29300 },
   ];
 
-  // Income Sources Donut Data
+  // Income Sources Donut Data (real platforms only)
   const incomeSourcesData = [
-    { name: 'QuickRide', value: 84500, percentage: 33, color: '#FF6600' },    // Orange
-    { name: 'FoodDash', value: 71200, percentage: 28, color: '#FBBF24' },     // Amber/Yellow
-    { name: 'UrbanMove', value: 53800, percentage: 21, color: '#A855F7' },    // Purple
+    { name: 'Uber', value: 84500, percentage: 33, color: '#FF6600' },       // Orange
+    { name: 'Zomato', value: 71200, percentage: 28, color: '#FBBF24' },     // Amber/Yellow
+    { name: 'Swiggy', value: 53800, percentage: 21, color: '#A855F7' },     // Purple
     { name: 'Other Sources', value: 47600, percentage: 18, color: '#38BDF8' },// Light Blue
   ];
 

@@ -5,9 +5,10 @@ from sqlalchemy import pool
 
 from alembic import context
 
-# Import application settings and declarative Base
+# Import application settings, declarative Base, and all ORM models
 from app.core.config import settings
 from app.db.base import Base
+import app.models  # noqa: F401 - register all 19 ORM models for Alembic autogenerate
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
